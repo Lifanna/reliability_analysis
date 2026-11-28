@@ -1,0 +1,38 @@
+[project]
+name = "reliability-analysis"
+version = "0.1.0"
+description = "Программный комплекс оценки надёжности распределительных сетей до 110 кВ (режимно-вероятностный метод, К1–К4)"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "scipy-stubs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: долгие расчёты (К4 с исключением элементов, байес, мероприятия) — запуск: pytest -m slow",
+]
+addopts = "-m 'not slow'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "NPY"]
+# греческие буквы и кириллица в формулах и комментариях — намеренно
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+plugins = []
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
