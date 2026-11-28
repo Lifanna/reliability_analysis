@@ -247,9 +247,14 @@ class TopologyModel:
         return [v], frozenset({v}), frozenset()
 
     # ------------------------------------------------------------------ анализ отказа
-    def analyze(self, key: FailureKey, stuck: int | None = None) -> FailureTopology:
-        """Категории узлов при отказе ``key``; ``stuck`` — выключатель, не сработавший при отказе (3.5)."""
+    def analyze(self, key: FailureKey, stuck: int | None = None, out: tuple[FailureKey, ...] = ()
+                ) -> FailureTopology:
+        """Категории узлов при отказе ``key``; ``stuck`` — выключатель, не сработавший при отказе (3.5);
+        ``out`` — объекты, уже находящиеся в ремонте (наложение отказов)."""
         starts, own_vertices, own_edges = self.failure_start(key)
+        for busy in out:
+            _, ov, oe = self.failure_start(busy)
+            own_vertices, own_edges = own_vertices | ov, own_edges | oe
         failed_sw = key[1] if key[0] == "switch" else None
 
         def bounds_q(e: GEdge) -> bool:
@@ -259,11 +264,13 @@ class TopologyModel:
             return s.kind.is_protective or not s.normally_closed
 
         # (2.4) зона выключателей; для отказа аппарата — без него самого (3.4)
-        zq = frozenset(self._bfs(starts, lambda e: not bounds_q(e)))
+        out_v = own_vertices - set(starts)
+        zq = frozenset(self._bfs(starts, lambda e: not bounds_q(e), out_v, own_edges - {f"S{failed_sw}"}))
         # (2.5) участок секционирования; отказавший аппарат отделяется сам
         zs = frozenset() if failed_sw is not None else frozenset(
-            self._bfs(starts, lambda e: e.kind != "dev"))
+            self._bfs(starts, lambda e: e.kind != "dev", out_v, own_edges))
         zs = zs | own_vertices
+        zq = zq | own_vertices
 
         t1 = self.supplied_tree(zq, own_edges)
         s1 = frozenset(t1)

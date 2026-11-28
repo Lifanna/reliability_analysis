@@ -39,6 +39,31 @@ class FailureMode:
     group: str | None
 
 
+def element_rate(network: Network, element_id: int) -> tuple[float, float] | None:
+    """λ, 1/год, и среднее время восстановления элемента: индивидуальные или по типу (ВЛ — λ на 1 км × длина)."""
+    e = network.element(element_id)
+    if e.failure is not None:
+        return e.failure.lam_per_year, e.failure.t_repair_h
+    t = network.type_rel(e.kind.value)
+    if t is None:
+        return None
+    lam = t.lam_per_year * (e.length_km or 0.0) if e.kind is ElementKind.LINE else t.lam_per_year
+    return lam, t.t_repair_h
+
+
+def switch_rate(network: Network, switch_id: int) -> tuple[float, float] | None:
+    """λ и время восстановления аппарата как отказывающего элемента (3.4): индивидуальные или по типу
+    «breaker_<U>kv» (только выключатели)."""
+    s = network.switch(switch_id)
+    if s.failure is not None:
+        return s.failure.lam_per_year, s.failure.t_repair_h
+    if s.kind is not SwitchKind.BREAKER:
+        return None
+    kv = network.vertex_kv(s.vertex)
+    t = network.type_rel(f"breaker_{kv:g}kv") if kv is not None else None
+    return (t.lam_per_year, t.t_repair_h) if t is not None else None
+
+
 def failure_modes(
     network: Network, params: MethodParams, multipliers: Mapping[str, float] | None = None
 ) -> tuple[FailureMode, ...]:
@@ -50,14 +75,10 @@ def failure_modes(
     mult = dict(multipliers or {})
     out: list[FailureMode] = []
     for e in network.elements:
-        if e.failure is not None:
-            lam, r = e.failure.lam_per_year, e.failure.t_repair_h
-        else:
-            t = network.type_rel(e.kind.value)
-            if t is None:
-                continue
-            lam = t.lam_per_year * (e.length_km or 0.0) if e.kind is ElementKind.LINE else t.lam_per_year
-            r = t.t_repair_h
+        rate = element_rate(network, e.id)
+        if rate is None:
+            continue
+        lam, r = rate
         if lam <= 0:
             continue
         group: str | None
@@ -83,16 +104,10 @@ def failure_modes(
         )
     if params.switches_fail:
         for s in network.switches:
-            if s.failure is not None:
-                lam, r = s.failure.lam_per_year, s.failure.t_repair_h
-            elif s.kind is SwitchKind.BREAKER:
-                kv = network.vertex_kv(s.vertex)
-                t = network.type_rel(f"breaker_{kv:g}kv") if kv is not None else None
-                if t is None:
-                    continue
-                lam, r = t.lam_per_year, t.t_repair_h
-            else:
+            rate = switch_rate(network, s.id)
+            if rate is None:
                 continue
+            lam, r = rate
             if lam <= 0:
                 continue
             out.append(
