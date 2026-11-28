@@ -1,0 +1,24 @@
+# Окружения и кэши Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Клиентская часть
+node_modules/
+frontend/dist/
+
+# Секреты и локальные настройки
+.env
+.claude/settings.local.json
+
+# Рисунки, которые создают эталонные скрипты при запуске (воспроизводимы)
+fig/
+
+# Тексты глав диссертации — рабочие документы автора, не исходный код программы
+*.docx
+~$*

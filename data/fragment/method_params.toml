@@ -1,0 +1,4 @@
+[params]
+t_switch_h = 1.0
+count_switching_in_lambda = true
+hours_per_year = 8760.0

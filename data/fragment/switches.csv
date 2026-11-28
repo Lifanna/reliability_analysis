@@ -1,0 +1,6 @@
+﻿kind;bus;et;element;closed
+breaker;5;l;7;1
+breaker;6;l;11;1
+disconnector;8;l;9;1
+disconnector;12;l;13;1
+tie;10;l;15;0

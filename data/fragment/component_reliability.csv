@@ -1,0 +1,6 @@
+﻿type;lambda_per_year;t_restore_h
+ext_grid;0.001;4.0
+bus;0.005;2.0
+trafo;0.015;35.0
+line;0.065;5.0
+load_node;0.01;4.0

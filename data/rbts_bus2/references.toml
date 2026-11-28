@@ -1,0 +1,7 @@
+[[set]]
+key = "rbts_published"
+title = "RBTS Bus 2, опубликованные результаты (базовый вариант)"
+source = "Allan R.N., Billinton R., Sjarief I., Goel L., So K.S. A reliability test system for educational purposes — basic distribution system data and results // IEEE Trans. Power Systems, 1991, 6(2), 813–820. Значения взяты из вторичного источника: Nourbakhsh G., PhD thesis, QUT, табл. 5.6, 5.7 (https://eprints.qut.edu.au/40848/)"
+[set.tables]
+load_points = "ref_published/load_point_indices.csv"
+feeders = "ref_published/feeder_system_indices.csv"

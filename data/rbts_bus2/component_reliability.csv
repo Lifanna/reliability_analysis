@@ -1,0 +1,3 @@
+type;lambda;lambda_unit;t_rest_h;source
+line;0.065;per_km_year;5;Allan et al. 1991 через Nourbakhsh (QUT), табл. 5.1 и B.5: ВЛ 11 кВ, активные отказы
+trafo;0.015;per_year;200;Allan et al. 1991 через Nourbakhsh (QUT), табл. 5.1 и B.5: ТР 11/0,415 кВ, ремонт (без замены резервным)
