@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 
 from app.application.dto import (
     MeasureCostIn,
@@ -142,6 +142,24 @@ def runs(c: C, version_id: int | None = None, kind: str | None = None) -> list[R
 @router.get("/runs/{run_id}", response_model=RunOut, tags=["расчёты"], summary="Состояние и результат расчёта")
 def run(c: C, run_id: int, full: bool = True) -> RunOut:
     return c.calculations.get(run_id, full)
+
+
+@router.get("/runs/{run_id}/figures/{name}.png", tags=["выгрузка"], response_class=Response,
+            summary="Рисунок PNG 300 dpi: node_u, exceedance, delta_r, forecast, tornado, transfer_map")
+def figure(c: C, run_id: int, name: str, failure: str | None = None, node: int | None = None) -> Response:
+    png = c.export.figure(run_id, name, failure, node)
+    return Response(png, media_type="image/png",
+                    headers={"Content-Disposition": f'attachment; filename="{name}_{run_id}.png"'})
+
+
+@router.get("/report.xlsx", tags=["выгрузка"], response_class=Response,
+            summary="Отчёт по расчётам одним файлом Excel (таблицы и рисунки); table — только одна таблица")
+def report(c: C, runs: str, table: str | None = None) -> Response:
+    ids = [int(x) for x in runs.split(",") if x.strip()]
+    data = c.export.workbook(ids, table)
+    name = "report" if table is None else "table"
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="{name}_{"_".join(map(str, ids))}.xlsx"'})
 
 
 @router.get("/runs/{run_id}/tables", tags=["расчёты"], summary="Таблицы показателей узлов и сети (для сравнения)")

@@ -14,6 +14,7 @@ from app.domain.failures import GROUP_LABELS, FailureKey
 from app.domain.indices import IndicesResult, Variant
 from app.domain.k4_risk import K4Result, K4Stats
 from app.domain.model import ReliabilityModel
+from app.domain.simulation import short_name
 from app.domain.topology import Category
 
 APP_VERSION = "0.2.0"
@@ -66,7 +67,8 @@ def transfer_map(delta: np.ndarray) -> list[list[float]]:
 
 
 def indices_dict(model: ReliabilityModel, res: IndicesResult) -> dict[str, Any]:
-    names = {lp.element: model.network.element(lp.element).name for lp in model.network.load_points}
+    names = {lp.element: short_name(model.network.element(lp.element).name, lp.element)
+             for lp in model.network.load_points}
     nodes = {
         v.value: [{"node": n, "name": names.get(n, str(n)), "lam": x.lam, "u_h": x.u_h, "r_h": x.r_h, "maifi": x.maifi,
                    "ens_mwh": x.ens_mwh, "ens_classic_mwh": x.ens_classic_mwh} for n, x in res.nodes[v].items()]

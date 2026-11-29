@@ -5,6 +5,7 @@
 Нужны: pip install playwright; браузер Microsoft Edge (есть в Windows).
 """
 
+import os
 import sys
 import threading
 import time
@@ -21,6 +22,7 @@ from app.api.main import create_app  # noqa: E402
 from app.config import get_settings  # noqa: E402
 
 PORT = 8777
+WAIT = int(os.environ.get("SHOT_WAIT", "1500"))  # ожидание после загрузки страницы, мс
 
 
 def main() -> None:
@@ -44,10 +46,10 @@ def main() -> None:
         for spec in pages:
             path, _, action = spec.partition("#")
             page.goto(f"http://127.0.0.1:{PORT}{path}")
-            page.wait_for_timeout(1500)
+            page.wait_for_timeout(WAIT)
             if action.startswith("project="):
                 page.select_option("select[aria-label='Проект']", label=action.split("=", 1)[1])
-                page.wait_for_timeout(1500)
+                page.wait_for_timeout(WAIT)
             if action.startswith("click="):
                 page.click(action.split("=", 1)[1])
                 page.wait_for_timeout(600)

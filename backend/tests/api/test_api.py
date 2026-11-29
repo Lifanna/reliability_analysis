@@ -198,3 +198,28 @@ def test_measures(client: TestClient, ids: dict[str, int]) -> None:
     m5 = next(m for m in run["result"]["measures"] if m["codes"] == ["M5"])
     assert m5["d_saidi"] == pytest.approx(0.2417, abs=0.003)
     assert run["result"]["rank_e_r"][0] == "M1"
+
+
+def test_export(client: TestClient, ids: dict[str, int]) -> None:
+    """Рисунки PNG 300 dpi и отчёт Excel по выполненным расчётам (показатели и К4)."""
+    import io
+
+    from openpyxl import load_workbook
+    from PIL import Image
+
+    runs = {r["kind"]: r["id"] for r in _ok(client.get(f"/api/runs?version_id={ids['version']}"))
+            if r["status"] == "done"}
+    for kind, name in (("indices", "node_u"), ("k4", "exceedance"), ("k4", "delta_r"), ("k4", "forecast")):
+        r = client.get(f"/api/runs/{runs[kind]}/figures/{name}.png")
+        assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+        img = Image.open(io.BytesIO(r.content))
+        assert round(img.info["dpi"][0]) == 300
+    r = client.get(f"/api/runs/{runs['indices']}/figures/transfer_map.png?failure=element:7&node=10")
+    assert r.status_code == 200
+    assert client.get(f"/api/runs/{runs['indices']}/figures/exceedance.png").status_code == 422
+    rep = client.get(f"/api/report.xlsx?runs={runs['indices']},{runs['k4']}")
+    assert rep.status_code == 200
+    wb = load_workbook(io.BytesIO(rep.content))
+    assert {"Параметры", "Показатели узлов", "Показатели сети", "К4", "Вклад ΔR", "Рисунки"} <= set(wb.sheetnames)
+    one = client.get(f"/api/report.xlsx?runs={runs['indices']}&table=Показатели сети")
+    assert load_workbook(io.BytesIO(one.content)).sheetnames == ["Показатели сети"]

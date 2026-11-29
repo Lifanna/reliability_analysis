@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { DataPage } from "../features/network/DataPage";
 import { NetworkPage } from "../features/network/NetworkPage";
 import { ParametersPage } from "../features/parameters/ParametersPage";
+import { ReliabilityPage } from "../features/reliability/ReliabilityPage";
 import { SimulationPage } from "../features/simulation/SimulationPage";
 import { Placeholder } from "../shared/ui";
 import { Layout } from "./Layout";
@@ -19,7 +20,7 @@ export function App() {
             <Route path="/data" element={<DataPage />} />
             <Route path="/parameters" element={<ParametersPage />} />
             <Route path="/simulation" element={<SimulationPage />} />
-            <Route path="/reliability" element={<Placeholder title="Расчёт надёжности" stage={5} />} />
+            <Route path="/reliability" element={<ReliabilityPage />} />
             <Route
               path="/bayes"
               element={<Placeholder title="Уточнение параметров по наблюдениям" stage={6} />}
