@@ -15,8 +15,12 @@ if (Test-Path $conf) {
     if ($line) { $port = [int]$line.Matches[0].Groups[1].Value }
 }
 Write-Host "PostgreSQL $ver, порт $port"
-$sec = Read-Host "Пароль пользователя postgres (задавался при установке PostgreSQL)" -AsSecureString
-$env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+if ($env:PGPASSWORD) {
+    Write-Host "Пароль postgres взят из переменной окружения PGPASSWORD"
+} else {
+    $sec = Read-Host "Пароль пользователя postgres (задавался при установке PostgreSQL)" -AsSecureString
+    $env:PGPASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+}
 $env:PGCLIENTENCODING = "UTF8"
 $chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'.ToCharArray()
 $bytes = New-Object byte[] 24
