@@ -11,7 +11,7 @@ import type {
 } from "../../api/types";
 import { useProject } from "../../app/ProjectContext";
 import { type Column, EditableTable } from "../../shared/EditableTable";
-import { ErrorBox, Panel, Spinner, Tabs } from "../../shared/ui";
+import { Button, ErrorBox, Muted, OkBox, Panel, Spinner, Tabs } from "../../shared/ui";
 import { NetworkProvider, useNetwork } from "./NetworkContext";
 
 type Tab = "elements" | "switches" | "loads" | "types" | "import";
@@ -189,18 +189,18 @@ function TablesEditor({ network }: { network: Network }) {
               style={{ width: 200 }}
             />
           </label>
-          <button className="primary" disabled={!dirty || n.saving} onClick={() => void save()}>
+          <Button variant="primary" disabled={!dirty || n.saving} onClick={() => void save()}>
             Сохранить как новую версию
-          </button>
+          </Button>
         </>
       }
     >
       <ErrorBox error={n.error} />
-      {n.message && <div className="ok-box">{n.message}</div>}
-      <p className="muted small">
+      <OkBox text={n.message} />
+      <Muted small>
         Исходная версия не меняется: правка сохраняется новой версией сети, расчёты по старой версии остаются.
         Источник питания — вершина {draft.source_vertex}.
-      </p>
+      </Muted>
       <Tabs
         tabs={[
           { id: "elements", label: `Элементы (${draft.elements.length})` },
@@ -231,7 +231,7 @@ function TablesEditor({ network }: { network: Network }) {
               )
             }
           />
-          <button
+          <Button
             onClick={() =>
               upd("elements", [
                 ...draft.elements,
@@ -246,7 +246,7 @@ function TablesEditor({ network }: { network: Network }) {
             }
           >
             Добавить элемент
-          </button>
+          </Button>
         </>
       )}
       {tab === "switches" && (
@@ -268,7 +268,7 @@ function TablesEditor({ network }: { network: Network }) {
               )
             }
           />
-          <button
+          <Button
             onClick={() =>
               upd("switches", [
                 ...draft.switches,
@@ -287,7 +287,7 @@ function TablesEditor({ network }: { network: Network }) {
             }
           >
             Добавить аппарат
-          </button>
+          </Button>
         </>
       )}
       {tab === "loads" && (
@@ -322,7 +322,7 @@ function TablesEditor({ network }: { network: Network }) {
               )
             }
           />
-          <button
+          <Button
             onClick={() =>
               upd("type_reliability", [
                 ...draft.type_reliability,
@@ -331,7 +331,7 @@ function TablesEditor({ network }: { network: Network }) {
             }
           >
             Добавить тип
-          </button>
+          </Button>
         </>
       )}
       {tab === "import" && <ImportPanel />}
@@ -360,13 +360,18 @@ function ImportPanel() {
     }
   };
   return (
-    <div className="import">
+    <div className="space-y-2">
       <p>
-        Файлы в формате исходных данных диссертации (разделитель «;»): <code>elements.csv</code>{" "}
-        (обязательно), <code>switches.csv</code>, <code>load_points.csv</code>,{" "}
-        <code>component_reliability.csv</code>, <code>method_params.toml</code> и дополнения{" "}
-        <code>*_dop.csv</code>, <code>line_params.csv</code>, <code>trafo_params.csv</code>. Если проект с
-        таким названием уже есть — добавится новая версия.
+        Файлы в формате исходных данных диссертации (разделитель «;»):{" "}
+        <code className="rounded-sm bg-gray-100 px-1">elements.csv</code> (обязательно),{" "}
+        <code className="rounded-sm bg-gray-100 px-1">switches.csv</code>,{" "}
+        <code className="rounded-sm bg-gray-100 px-1">load_points.csv</code>,{" "}
+        <code className="rounded-sm bg-gray-100 px-1">component_reliability.csv</code>,{" "}
+        <code className="rounded-sm bg-gray-100 px-1">method_params.toml</code> и дополнения{" "}
+        <code className="rounded-sm bg-gray-100 px-1">*_dop.csv</code>,{" "}
+        <code className="rounded-sm bg-gray-100 px-1">line_params.csv</code>,{" "}
+        <code className="rounded-sm bg-gray-100 px-1">trafo_params.csv</code>. Если проект с таким названием
+        уже есть — добавится новая версия.
       </p>
       <label>
         Название проекта{" "}
@@ -381,16 +386,16 @@ function ImportPanel() {
           onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
         />
       </div>
-      {files.length > 0 && <p className="small">Выбрано: {files.map((f) => f.name).join(", ")}</p>}
-      <button
-        className="primary"
+      {files.length > 0 && <p className="text-xs">Выбрано: {files.map((f) => f.name).join(", ")}</p>}
+      <Button
+        variant="primary"
         disabled={busy || !name.trim() || files.length === 0}
         onClick={() => void go()}
       >
         Загрузить
-      </button>
+      </Button>
       <ErrorBox error={error} />
-      {done && <div className="ok-box">{done}</div>}
+      <OkBox text={done} />
     </div>
   );
 }

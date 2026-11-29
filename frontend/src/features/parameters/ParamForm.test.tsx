@@ -21,6 +21,6 @@ describe("ParamForm", () => {
     await userEvent.type(tau, "0,5");
     expect(onChange).toHaveBeenLastCalledWith("t_switch_h", 0.5);
     const row = screen.getByLabelText("Доля отказов ВЛ в непогоду q").closest("tr")!;
-    expect(row.className).toContain("changed");
+    expect(row.getAttribute("data-changed")).toBe("1");
   });
 });

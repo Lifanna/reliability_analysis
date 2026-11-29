@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { MethodParams } from "../../api/types";
 import { useProject } from "../../app/ProjectContext";
 import { fmtg } from "../../shared/format";
-import { ErrorBox, Hint, NumberField, Panel, Spinner } from "../../shared/ui";
+import { Button, cx, ErrorBox, Hint, NumberField, Panel, Spinner, OkBox } from "../../shared/ui";
 import { PARAM_GROUPS, type ParamMeta } from "./paramMeta";
 import { ParametersProvider, useParameters } from "./ParametersContext";
 
@@ -32,7 +32,12 @@ export function ParamForm({
       );
     if (m.kind === "enum")
       return (
-        <select value={String(v)} aria-label={m.label} onChange={(e) => onChange(m.key, e.target.value)}>
+        <select
+          className="max-w-[220px]"
+          value={String(v)}
+          aria-label={m.label}
+          onChange={(e) => onChange(m.key, e.target.value)}
+        >
           {m.options?.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
@@ -56,24 +61,29 @@ export function ParamForm({
     return m.options?.find((o) => o.value === r)?.label ?? String(r);
   };
   return (
-    <div className="param-groups">
+    <div>
       {PARAM_GROUPS.map((g) => (
-        <fieldset key={g.title}>
-          <legend>{g.title}</legend>
-          <table className="params">
+        <fieldset key={g.title} className="my-2.5 rounded border border-gray-300 px-2.5 py-1.5">
+          <legend className="px-1 font-semibold">{g.title}</legend>
+          <table className="w-full table-fixed">
             <tbody>
               {g.items
                 .filter((m) => showAdvanced || !m.advanced)
                 .map((m) => {
                   const changed = reference && String(reference[m.key]) !== String(values[m.key]);
                   return (
-                    <tr key={m.key} className={changed ? "changed" : ""}>
-                      <th>
+                    <tr key={m.key} data-changed={changed ? "1" : undefined}>
+                      <th
+                        className={cx(
+                          "w-[46%] py-0.5 pr-3 text-left font-normal",
+                          changed && "font-semibold text-accent",
+                        )}
+                      >
                         {m.label}
                         {m.unit ? `, ${m.unit}` : ""} {m.hint && <Hint text={m.hint} />}
                       </th>
-                      <td>{field(m)}</td>
-                      <td className="muted small">диссертация: {refText(m)}</td>
+                      <td className="w-[230px] py-0.5 pr-2.5">{field(m)}</td>
+                      <td className="py-0.5 text-xs text-gray-500">диссертация: {refText(m)}</td>
                     </tr>
                   );
                 })}
@@ -96,32 +106,32 @@ function Content() {
       title="Параметры метода"
       actions={
         <>
-          <button onClick={c.restore} title="Подставить значения глав 2–3 диссертации">
+          <Button onClick={c.restore} title="Подставить значения глав 2–3 диссертации">
             Восстановить значения диссертации
-          </button>
+          </Button>
           {!isDiss && (
-            <button className="primary" disabled={!c.dirty || c.saving} onClick={() => void c.save(false)}>
+            <Button variant="primary" disabled={!c.dirty || c.saving} onClick={() => void c.save(false)}>
               Сохранить
-            </button>
+            </Button>
           )}
-          <button
-            className={isDiss ? "primary" : ""}
+          <Button
+            variant={isDiss ? "primary" : "default"}
             disabled={c.saving || (isDiss && !c.dirty)}
             onClick={() => void c.save(true)}
           >
             Сохранить как новый набор
-          </button>
+          </Button>
           {!isDiss && (
-            <button className="danger" onClick={() => void c.remove()}>
+            <Button variant="danger" onClick={() => void c.remove()}>
               Удалить набор
-            </button>
+            </Button>
           )}
         </>
       }
     >
       <ErrorBox error={c.error} />
-      {c.message && <div className="ok-box">{c.message}</div>}
-      <p className="small">
+      <OkBox text={c.message} />
+      <p className="my-1.5 text-xs">
         Набор для расчётов выбирается в заголовке («Параметры»). Сейчас: <b>{p.paramSet?.name}</b>.{" "}
         {isDiss && "Набор «Значения диссертации» только для чтения — изменения сохраняются новым набором."}
       </p>
@@ -134,7 +144,7 @@ function Content() {
           aria-label="Название набора"
         />
       </label>{" "}
-      <label className="small">
+      <label className="text-xs">
         <input type="checkbox" checked={adv} onChange={(e) => setAdv(e.target.checked)} /> дополнительные
         параметры
       </label>

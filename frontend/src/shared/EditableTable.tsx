@@ -1,5 +1,5 @@
 // Редактируемая таблица: числа с запятой, флажки, списки; добавление и удаление строк.
-import { NumberField } from "./ui";
+import { Button, NumberField } from "./ui";
 
 export interface Column<T> {
   key: keyof T & string;
@@ -9,6 +9,10 @@ export interface Column<T> {
   width?: number;
   hint?: string;
 }
+
+const TH =
+  "sticky top-0 border border-gray-200 bg-gray-50 px-1.5 py-1 text-left font-semibold whitespace-nowrap";
+const TD = "border border-gray-200 px-1.5 py-0.5 whitespace-nowrap";
 
 export function EditableTable<T extends object>({
   rows,
@@ -25,16 +29,16 @@ export function EditableTable<T extends object>({
 }) {
   const set = (i: number, row: T, key: keyof T, v: unknown) => onChange(i, { ...row, [key]: v });
   return (
-    <div className="table-wrap">
-      <table className="grid">
+    <div className="mb-2 max-h-[520px] overflow-auto">
+      <table className="border-collapse text-[13px]">
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} title={c.hint}>
+              <th key={c.key} title={c.hint} className={TH}>
                 {c.label}
               </th>
             ))}
-            {onDelete && <th />}
+            {onDelete && <th className={TH} />}
           </tr>
         </thead>
         <tbody>
@@ -45,7 +49,7 @@ export function EditableTable<T extends object>({
                 {columns.map((c) => {
                   const v = r[c.key];
                   return (
-                    <td key={c.key}>
+                    <td key={c.key} className={TD}>
                       {c.kind === "bool" ? (
                         <input
                           type="checkbox"
@@ -86,10 +90,15 @@ export function EditableTable<T extends object>({
                   );
                 })}
                 {onDelete && (
-                  <td>
-                    <button className="link danger" title="Удалить строку" onClick={() => onDelete(i)}>
+                  <td className={TD}>
+                    <Button
+                      variant="link"
+                      className="text-red-700!"
+                      title="Удалить строку"
+                      onClick={() => onDelete(i)}
+                    >
                       ✕
-                    </button>
+                    </Button>
                   </td>
                 )}
               </tr>

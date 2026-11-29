@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import type { Network } from "../../../api/types";
 import { fmtg } from "../../../shared/format";
+import { Button } from "../../../shared/ui";
 import { buildDrawing, type Positions, type Pt } from "./geometry";
 import { COLORS, KtpSym, type Look, SourceSym, SwitchSymbol, TrafoSym } from "./symbols";
 
@@ -10,18 +11,27 @@ export interface Ref {
   id: number;
 }
 
+export interface Note {
+  text: string;
+  color?: string;
+}
+
 export interface SchematicProps {
   network: Network;
   positions: Positions;
   selected?: Ref | null;
-  /** Состояние элемента или аппарата (этап 4: имитация отказа); по умолчанию — нормальная схема. */
+  /** Состояние элемента или аппарата (имитация отказа); по умолчанию — нормальная схема. */
   look?: (ref: Ref) => Look | undefined;
   /** Положение аппарата (включён/отключён) — если отличается от нормального. */
   closed?: (switchId: number) => boolean | undefined;
+  /** Подсветить (мигание) — аппараты, переключаемые на текущем шаге. */
+  pulse?: (ref: Ref) => boolean;
   /** Заливка символа КТП (категории узлов C0–C3). */
   nodeFill?: (node: number) => string | undefined;
-  /** Надписи у узлов (напряжение, загрузка и т. п.). */
-  nodeNote?: (vertex: number) => string | undefined;
+  /** Надписи у вершин (напряжение и т. п.). */
+  nodeNote?: (vertex: number) => Note | undefined;
+  /** Надписи у ветвей (загрузка и т. п.). */
+  branchNote?: (element: number) => Note | undefined;
   editable?: boolean;
   onSelect?: (ref: Ref | null) => void;
   onHover?: (ref: Ref | null, clientX: number, clientY: number) => void;
@@ -39,8 +49,9 @@ interface ViewBox {
 }
 
 export function SchematicView(props: SchematicProps) {
-  const { network, positions, selected, look, closed, nodeFill, nodeNote, editable, onSelect, onHover } =
+  const { network, positions, selected, look, closed, pulse, nodeFill, nodeNote, branchNote, editable } =
     props;
+  const { onSelect, onHover } = props;
   const drawing = useMemo(() => buildDrawing(network, positions), [network, positions]);
   const svgRef = useRef<SVGSVGElement>(null);
   const fit = (): ViewBox => {
@@ -67,7 +78,7 @@ export function SchematicView(props: SchematicProps) {
   const sel = (r: Ref) => selected?.type === r.type && selected.id === r.id;
   const lookOf = (r: Ref, normal: Look): Look => look?.(r) ?? normal;
   const color = (l: Look) => COLORS[l];
-  const width = (r: Ref) => (sel(r) ? 4 : 2);
+  const width = (r: Ref, l: Look) => (sel(r) ? 4 : l === "fault" || l === "reserve" ? 3 : 2);
 
   const onWheel = (e: React.WheelEvent) => {
     const k = e.deltaY > 0 ? 1.15 : 1 / 1.15;
@@ -113,34 +124,52 @@ export function SchematicView(props: SchematicProps) {
     onMouseMove: hover(r),
     onMouseLeave: hover(null),
     onClick: click(r),
-    style: { cursor: "pointer" },
+    className: "cursor-pointer",
   });
+  const halo = (at: Pt, r: Ref) =>
+    pulse?.(r) ? (
+      <circle
+        cx={at.x}
+        cy={at.y}
+        r={15}
+        fill="none"
+        stroke="#f59e0b"
+        strokeWidth={3}
+        className="animate-pulse"
+        data-pulse="1"
+      />
+    ) : null;
 
   return (
-    <div className="schematic">
-      <div className="schematic-tools">
-        <button onClick={() => setVb(fit())} title="Показать всю схему">
+    <div className="relative overflow-hidden rounded border border-gray-300">
+      <div className="absolute top-1.5 right-1.5 z-10 flex gap-1">
+        <Button className="px-2! py-0.5!" onClick={() => setVb(fit())} title="Показать всю схему">
           Вписать
-        </button>
-        <button
+        </Button>
+        <Button
+          className="px-2! py-0.5!"
+          title="Крупнее"
           onClick={() =>
             setVb((v) => ({ x: v.x + v.w * 0.1, y: v.y + v.h * 0.1, w: v.w * 0.8, h: v.h * 0.8 }))
           }
         >
           +
-        </button>
-        <button
+        </Button>
+        <Button
+          className="px-2! py-0.5!"
+          title="Мельче"
           onClick={() =>
             setVb((v) => ({ x: v.x - v.w * 0.125, y: v.y - v.h * 0.125, w: v.w * 1.25, h: v.h * 1.25 }))
           }
         >
           −
-        </button>
+        </Button>
       </div>
       <svg
         ref={svgRef}
         role="img"
         aria-label="Однолинейная схема сети"
+        className="block w-full touch-none select-none"
         viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
         style={{ height: props.height ?? 560 }}
         onWheel={onWheel}
@@ -155,7 +184,7 @@ export function SchematicView(props: SchematicProps) {
           y={vb.y - vb.h * 5}
           width={vb.w * 11}
           height={vb.h * 11}
-          fill="#fbfbf8"
+          className="fill-paper"
         />
 
         {drawing.extLinks.map((l) => {
@@ -176,14 +205,16 @@ export function SchematicView(props: SchematicProps) {
         {drawing.branches.map((b) => {
           const r: Ref = { type: "element", id: b.element.id };
           const l = lookOf(r, b.normallyOpen ? "off" : "on");
+          const dashed = b.normallyOpen && l === "off";
           const mid = { x: (b.a.x + b.b.x) / 2, y: (b.a.y + b.b.y) / 2 };
           const ang = (Math.atan2(b.b.y - b.a.y, b.b.x - b.a.x) * 180) / Math.PI;
           const label =
             b.element.kind === "line"
               ? `[${b.element.id}]${b.element.length_km ? ` ${fmtg(b.element.length_km, 3)} км` : ""}`
               : `${b.element.name.split(" ")[0] ?? ""} [${b.element.id}]`;
+          const note = branchNote?.(b.element.id);
           return (
-            <g key={`b${b.element.id}`} {...handlers(r)} data-testid={`branch-${b.element.id}`}>
+            <g key={`b${b.element.id}`} {...handlers(r)} data-testid={`branch-${b.element.id}`} data-look={l}>
               <line x1={b.a.x} y1={b.a.y} x2={b.b.x} y2={b.b.y} stroke="transparent" strokeWidth={14} />
               <line
                 x1={b.a.x}
@@ -191,13 +222,29 @@ export function SchematicView(props: SchematicProps) {
                 x2={b.b.x}
                 y2={b.b.y}
                 stroke={color(l)}
-                strokeWidth={width(r)}
-                strokeDasharray={b.normallyOpen ? "7 5" : undefined}
+                strokeWidth={width(r, l)}
+                strokeDasharray={dashed ? "7 5" : undefined}
               />
+              {l === "fault" && (
+                <text x={mid.x - 7} y={mid.y + 5} fontSize={16} fontWeight={700} fill={COLORS.fault}>
+                  ✕
+                </text>
+              )}
               {b.element.kind === "trafo" && <TrafoSym x={mid.x} y={mid.y} angle={ang} color={color(l)} />}
-              <text x={mid.x + 10} y={mid.y - 6} fontSize={11} fill="#374151">
+              <text x={mid.x + 10} y={mid.y - 6} fontSize={11} className="fill-gray-700">
                 {label}
               </text>
+              {note && (
+                <text
+                  x={mid.x + 10}
+                  y={mid.y + 8}
+                  fontSize={11}
+                  fontWeight={600}
+                  fill={note.color ?? "#1d4ed8"}
+                >
+                  {note.text}
+                </text>
+              )}
             </g>
           );
         })}
@@ -228,6 +275,7 @@ export function SchematicView(props: SchematicProps) {
               {...handlers(r)}
               onPointerDown={grab(d.lp.element)}
               data-testid={`ktp-${d.lp.element}`}
+              data-look={l}
             >
               <line
                 x1={d.node.x}
@@ -235,7 +283,7 @@ export function SchematicView(props: SchematicProps) {
                 x2={d.ktp.x}
                 y2={d.ktp.y}
                 stroke={color(l)}
-                strokeWidth={width(r)}
+                strokeWidth={width(r, l)}
               />
               <KtpSym
                 x={d.ktp.x}
@@ -244,7 +292,7 @@ export function SchematicView(props: SchematicProps) {
                 color={color(l)}
                 fill={nodeFill?.(d.lp.element)}
               />
-              <text x={d.ktp.x + 12} y={d.ktp.y + 24} fontSize={11} fill="#111827">
+              <text x={d.ktp.x + 12} y={d.ktp.y + 24} fontSize={11} className="fill-gray-900">
                 {d.element.name.replace(/^Узел \d+ \((.*)\)$/, "$1")} ({d.lp.element})
               </text>
             </g>
@@ -254,6 +302,11 @@ export function SchematicView(props: SchematicProps) {
         {drawing.buses.map((b) => {
           const r: Ref = { type: "element", id: b.id };
           const l = lookOf(r, "on");
+          const note = nodeNote?.(b.id);
+          // подпись — слева от шин, а если слева рядом другие шины (секции) — справа
+          const leftBusy = drawing.buses.some(
+            (o) => o.id !== b.id && Math.abs(o.y - b.y) < 20 && o.x1 < b.x0 && b.x0 - o.x1 < 260,
+          );
           return (
             <g key={`bus${b.id}`} {...handlers(r)} onPointerDown={grab(b.id)} data-testid={`bus-${b.id}`}>
               <line
@@ -265,9 +318,20 @@ export function SchematicView(props: SchematicProps) {
                 strokeWidth={sel(r) ? 8 : 6}
                 strokeLinecap="square"
               />
-              <text x={b.x0 - 8} y={b.y + 4} fontSize={11} fill="#111827" textAnchor="end">
+              <text
+                x={leftBusy ? b.x1 + 8 : b.x0 - 8}
+                y={b.y + 4}
+                fontSize={11}
+                textAnchor={leftBusy ? "start" : "end"}
+                className="fill-gray-900"
+              >
                 {b.name} [{b.id}]
               </text>
+              {note && (
+                <text x={b.x1 + 8} y={b.y - 8} fontSize={11} fontWeight={600} fill={note.color ?? "#1d4ed8"}>
+                  {note.text}
+                </text>
+              )}
             </g>
           );
         })}
@@ -285,6 +349,7 @@ export function SchematicView(props: SchematicProps) {
               data-closed={isClosed ? "1" : "0"}
             >
               <circle cx={s.at.x} cy={s.at.y} r={11} fill="transparent" />
+              {halo(s.at, r)}
               <SwitchSymbol
                 kind={s.sw.kind}
                 x={s.at.x}
@@ -307,7 +372,7 @@ export function SchematicView(props: SchematicProps) {
             return (
               <g key={`p${p.id}`} {...handlers(r)} onPointerDown={grab(p.id)} data-testid={`source-${p.id}`}>
                 <SourceSym x={p.at.x} y={p.at.y} color={color(lookOf(r, "on"))} />
-                <text x={p.at.x + 20} y={p.at.y + 4} fontSize={11} fill="#111827">
+                <text x={p.at.x + 20} y={p.at.y + 4} fontSize={11} className="fill-gray-900">
                   {p.name}
                 </text>
               </g>
@@ -318,12 +383,19 @@ export function SchematicView(props: SchematicProps) {
                 cx={p.at.x}
                 cy={p.at.y}
                 r={editable ? 5 : 3.5}
-                fill={COLORS.on}
-                style={{ cursor: editable ? "move" : "default" }}
+                fill={color(lookOf(r, "on"))}
+                className={editable ? "cursor-move" : undefined}
               />
               {note && (
-                <text x={p.at.x - 8} y={p.at.y - 8} fontSize={11} textAnchor="end" fill="#1d4ed8">
-                  {note}
+                <text
+                  x={p.at.x - 8}
+                  y={p.at.y - 8}
+                  fontSize={11}
+                  fontWeight={600}
+                  textAnchor="end"
+                  fill={note.color ?? "#1d4ed8"}
+                >
+                  {note.text}
                 </text>
               )}
             </g>

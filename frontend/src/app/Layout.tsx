@@ -1,7 +1,7 @@
 // Разметка страниц: заголовок с выбором проекта, версии и набора параметров, меню разделов, ограничения данных.
 import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { ErrorBox } from "../shared/ui";
+import { Button, cx, ErrorBox } from "../shared/ui";
 import { useProject } from "./ProjectContext";
 
 const SECTIONS: { to: string; label: string; hint: string }[] = [
@@ -29,12 +29,13 @@ export function Layout({ children }: { children: ReactNode }) {
   const p = useProject();
   const [limitsOpen, setLimitsOpen] = useState(false);
   return (
-    <div className="app">
-      <header className="app-head">
-        <div className="app-title">Надёжность распределительных сетей до 110 кВ</div>
+    <div className="grid min-h-screen grid-cols-[210px_1fr] grid-rows-[auto_1fr_auto]">
+      <header className="col-span-2 flex flex-wrap items-center gap-4 bg-head px-4 py-2 text-white">
+        <div className="mr-auto text-[15px] font-semibold">Надёжность распределительных сетей до 110 кВ</div>
         <label>
           Проект{" "}
           <select
+            className="max-w-[330px]"
             value={p.projectId ?? ""}
             onChange={(e) => p.selectProject(Number(e.target.value))}
             aria-label="Проект"
@@ -49,6 +50,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <label>
           Версия{" "}
           <select
+            className="max-w-[330px]"
             value={p.versionId ?? ""}
             onChange={(e) => p.selectVersion(Number(e.target.value))}
             aria-label="Версия сети"
@@ -64,6 +66,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <label>
           Параметры{" "}
           <select
+            className="max-w-[330px]"
             value={p.paramSetId ?? ""}
             onChange={(e) => p.selectParamSet(Number(e.target.value))}
             aria-label="Набор параметров"
@@ -76,28 +79,33 @@ export function Layout({ children }: { children: ReactNode }) {
           </select>
         </label>
       </header>
-      <nav className="app-nav">
+      <nav className="flex flex-col border-r border-gray-300 bg-white py-2.5">
         {SECTIONS.map((s) => (
           <NavLink
             key={s.to}
             to={s.to}
             title={s.hint}
-            className={({ isActive }) => (isActive ? "active" : "")}
+            className={({ isActive }) =>
+              cx(
+                "border-l-[3px] px-4 py-2 hover:bg-indigo-50",
+                isActive ? "border-accent bg-indigo-50 font-semibold" : "border-transparent",
+              )
+            }
           >
             {s.label}
           </NavLink>
         ))}
       </nav>
-      <main className="app-main">
+      <main className="min-w-0 p-3.5">
         <ErrorBox error={p.error} />
         {children}
       </main>
-      <footer className="app-foot">
-        <button className="link" onClick={() => setLimitsOpen(!limitsOpen)}>
+      <footer className="col-span-2 border-t border-gray-300 bg-white px-4 py-1.5 text-xs text-gray-500">
+        <Button variant="link" onClick={() => setLimitsOpen(!limitsOpen)}>
           Известные ограничения данных {limitsOpen ? "▲" : "▼"}
-        </button>
+        </Button>
         {limitsOpen && (
-          <ul>
+          <ul className="mt-1 mb-0.5 list-disc pl-5">
             {LIMITS.map((t) => (
               <li key={t}>{t}</li>
             ))}
