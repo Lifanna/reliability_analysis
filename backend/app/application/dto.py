@@ -173,6 +173,67 @@ class SimulationIn(CalcInput):
     out_of_service: list[FailureRef] = Field(default_factory=list, description="объекты, уже находящиеся в ремонте")
 
 
+class RegimeOut(BaseModel):
+    """Режим в заданный час: напряжения вершин, о.е.; загрузка линий I/Iдоп; нарушенные ограничения."""
+
+    voltages: dict[str, float]
+    loadings: dict[str, float]
+    violations: list[str]
+    admissible: bool
+
+
+class StepOut(BaseModel):
+    """Шаг имитации: положение аппаратов, состояние элементов (on/off/fault/zone/restored/reserve/repair),
+    состояние узлов (supplied/off/restored/reserve/momentary), режим на шаге перевода."""
+
+    key: str
+    title: str
+    actions: list[str]
+    closed: dict[str, bool]
+    changed: list[int]
+    elements: dict[str, str]
+    switches: dict[str, str]
+    nodes: dict[str, str]
+    regime: RegimeOut | None = None
+    regime_full: RegimeOut | None = None
+
+
+class NodeResultOut(BaseModel):
+    node: int
+    name: str
+    category: str
+    transferred: bool | None
+    expected_h: float
+    ens_mwh: float
+    customers: int
+
+
+class SimTotalsOut(BaseModel):
+    customers_interrupted: int
+    customer_hours: float
+    saidi_contribution_h: float
+    ens_mwh: float
+    momentary_nodes: list[int]
+
+
+class SimulationOut(BaseModel):
+    failure: str
+    failure_name: str
+    month: int
+    day: int
+    hour: int
+    hour_of_year: int
+    bad_weather: bool
+    out_of_service: list[str]
+    repair_h: float
+    switch_h: float
+    zone_q: list[int]
+    zone_s: list[int]
+    steps: list[StepOut]
+    nodes: list[NodeResultOut]
+    totals: SimTotalsOut
+
+
 class RunIn(CalcInput):
     kind: Literal["indices", "k4", "sensitivity", "measures", "bayes"]
     version_id: int

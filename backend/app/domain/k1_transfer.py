@@ -97,7 +97,10 @@ def build_feeders(tm: TopologyModel, parent: Parents, energized: set[Vertex], fo
                 el = net.element(e.element)
                 if el.kind is ElementKind.LINE:
                     if el.line is None or el.length_km is None:
-                        raise ValueError(f"Для расчёта режима нужны параметры провода линии {el.id}")
+                        raise ValueError(
+                            f"Для расчёта режима (К1) нужны параметры провода линии [{el.id}] (r₀, x₀, Iдоп). Задайте "
+                            "их в «Исходных данных» или выберите набор параметров без проверки режима (например, "
+                            "«RBTS Bus 2: классический расчёт»)")
                     z[idx[v]] = complex(el.line.r0_ohm_km, el.line.x0_ohm_km) * el.length_km
                     imax[idx[v]] = el.line.i_max_a / 1000.0
                     gain[idx[v]] = 1.0 + el.voltage_boost_pu

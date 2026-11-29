@@ -20,6 +20,7 @@ from app.application.dto import (
     RunIn,
     RunOut,
     SimulationIn,
+    SimulationOut,
     VersionOut,
 )
 from app.application.serialize import APP_VERSION
@@ -121,9 +122,9 @@ def delete_param_set(c: C, set_id: int) -> dict[str, bool]:
 
 
 # ------------------------------------------------------------------ имитация отказа и расчёты
-@router.post("/versions/{version_id}/simulate", tags=["имитация"],
+@router.post("/versions/{version_id}/simulate", response_model=SimulationOut, tags=["имитация"],
              summary="Имитация отказа: защита → локализация → перевод на резерв → ремонт")
-def simulate(c: C, version_id: int, data: SimulationIn) -> dict[str, Any]:
+def simulate(c: C, version_id: int, data: SimulationIn) -> SimulationOut:
     return c.simulate(version_id, data)
 
 

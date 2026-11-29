@@ -388,11 +388,14 @@ export function SchematicView(props: SchematicProps) {
               />
               {note && (
                 <text
-                  x={p.at.x - 8}
-                  y={p.at.y - 8}
+                  x={p.at.x}
+                  y={p.at.y - 12}
                   fontSize={11}
                   fontWeight={600}
-                  textAnchor="end"
+                  textAnchor="middle"
+                  paintOrder="stroke"
+                  stroke="#fbfbf8"
+                  strokeWidth={3}
                   fill={note.color ?? "#1d4ed8"}
                 >
                   {note.text}

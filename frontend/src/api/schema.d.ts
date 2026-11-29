@@ -516,6 +516,23 @@ export interface components {
             /** Layout Saved */
             layout_saved: boolean;
         };
+        /** NodeResultOut */
+        NodeResultOut: {
+            /** Node */
+            node: number;
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Transferred */
+            transferred: boolean | null;
+            /** Expected H */
+            expected_h: number;
+            /** Ens Mwh */
+            ens_mwh: number;
+            /** Customers */
+            customers: number;
+        };
         /** ObservationIn */
         ObservationIn: {
             /** Name */
@@ -601,6 +618,24 @@ export interface components {
              */
             versions: components["schemas"]["VersionOut"][];
         };
+        /**
+         * RegimeOut
+         * @description Режим в заданный час: напряжения вершин, о.е.; загрузка линий I/Iдоп; нарушенные ограничения.
+         */
+        RegimeOut: {
+            /** Voltages */
+            voltages: {
+                [key: string]: number;
+            };
+            /** Loadings */
+            loadings: {
+                [key: string]: number;
+            };
+            /** Violations */
+            violations: string[];
+            /** Admissible */
+            admissible: boolean;
+        };
         /** RunIn */
         RunIn: {
             /** Param Set Id */
@@ -665,6 +700,19 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** SimTotalsOut */
+        SimTotalsOut: {
+            /** Customers Interrupted */
+            customers_interrupted: number;
+            /** Customer Hours */
+            customer_hours: number;
+            /** Saidi Contribution H */
+            saidi_contribution_h: number;
+            /** Ens Mwh */
+            ens_mwh: number;
+            /** Momentary Nodes */
+            momentary_nodes: number[];
+        };
         /** SimulationIn */
         SimulationIn: {
             /** Param Set Id */
@@ -709,6 +757,71 @@ export interface components {
              * @description объекты, уже находящиеся в ремонте
              */
             out_of_service?: components["schemas"]["FailureRef"][];
+        };
+        /** SimulationOut */
+        SimulationOut: {
+            /** Failure */
+            failure: string;
+            /** Failure Name */
+            failure_name: string;
+            /** Month */
+            month: number;
+            /** Day */
+            day: number;
+            /** Hour */
+            hour: number;
+            /** Hour Of Year */
+            hour_of_year: number;
+            /** Bad Weather */
+            bad_weather: boolean;
+            /** Out Of Service */
+            out_of_service: string[];
+            /** Repair H */
+            repair_h: number;
+            /** Switch H */
+            switch_h: number;
+            /** Zone Q */
+            zone_q: number[];
+            /** Zone S */
+            zone_s: number[];
+            /** Steps */
+            steps: components["schemas"]["StepOut"][];
+            /** Nodes */
+            nodes: components["schemas"]["NodeResultOut"][];
+            totals: components["schemas"]["SimTotalsOut"];
+        };
+        /**
+         * StepOut
+         * @description Шаг имитации: положение аппаратов, состояние элементов (on/off/fault/zone/restored/reserve/repair),
+         *     состояние узлов (supplied/off/restored/reserve/momentary), режим на шаге перевода.
+         */
+        StepOut: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Actions */
+            actions: string[];
+            /** Closed */
+            closed: {
+                [key: string]: boolean;
+            };
+            /** Changed */
+            changed: number[];
+            /** Elements */
+            elements: {
+                [key: string]: string;
+            };
+            /** Switches */
+            switches: {
+                [key: string]: string;
+            };
+            /** Nodes */
+            nodes: {
+                [key: string]: string;
+            };
+            regime?: components["schemas"]["RegimeOut"] | null;
+            regime_full?: components["schemas"]["RegimeOut"] | null;
         };
         /** SwitchData */
         SwitchData: {
@@ -1375,9 +1488,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SimulationOut"];
                 };
             };
             /** @description Validation Error */

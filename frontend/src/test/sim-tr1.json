@@ -1,0 +1,501 @@
+{
+ "failure": "element:3",
+ "failure_name": "ТР1 110/10 кВ 16 МВА",
+ "month": 1,
+ "day": 15,
+ "hour": 18,
+ "hour_of_year": 354,
+ "bad_weather": false,
+ "out_of_service": [],
+ "repair_h": 35.0,
+ "switch_h": 1.0,
+ "zone_q": [
+  3
+ ],
+ "zone_s": [
+  3
+ ],
+ "steps": [
+  {
+   "key": "normal",
+   "title": "Нормальная схема",
+   "actions": [
+    "Все аппараты в нормальном положении."
+   ],
+   "closed": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true,
+    "10": false,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "on",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "on",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "off",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "off",
+    "11": "off",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "supplied",
+    "10": "supplied",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  },
+  {
+   "key": "protection",
+   "title": "1. Отказ и действие защиты",
+   "actions": [
+    "Отказ: ТР1 110/10 кВ 16 МВА.",
+    "Защита отключает: Q-110 ТР1, Q-10 ввод 1.",
+    "Без напряжения: КТП-101 [8], КТП-102 [10]."
+   ],
+   "closed": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false,
+    "6": false,
+    "7": true,
+    "8": false,
+    "9": true,
+    "10": false,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [
+    6,
+    8
+   ],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "fault",
+    "4": "on",
+    "5": "off",
+    "6": "on",
+    "7": "off",
+    "8": "off",
+    "9": "off",
+    "10": "off",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "off",
+    "2": "on",
+    "3": "off",
+    "4": "on",
+    "5": "off",
+    "6": "off",
+    "7": "on",
+    "8": "off",
+    "9": "on",
+    "10": "off",
+    "11": "off",
+    "12": "off",
+    "13": "off",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "off",
+    "10": "off",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  },
+  {
+   "key": "abr",
+   "title": "1а. Автоматический ввод резерва",
+   "actions": [
+    "АВР: включён СВ-10 — за секунды.",
+    "Питание восстановлено от резерва (кратковременный перерыв, MAIFI): КТП-101 [8], КТП-102 [10]."
+   ],
+   "closed": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false,
+    "6": false,
+    "7": true,
+    "8": false,
+    "9": true,
+    "10": true,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [
+    10
+   ],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "fault",
+    "4": "on",
+    "5": "reserve",
+    "6": "on",
+    "7": "reserve",
+    "8": "reserve",
+    "9": "reserve",
+    "10": "reserve",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "reserve",
+    "2": "on",
+    "3": "reserve",
+    "4": "on",
+    "5": "off",
+    "6": "off",
+    "7": "on",
+    "8": "off",
+    "9": "on",
+    "10": "on",
+    "11": "off",
+    "12": "reserve",
+    "13": "reserve",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "momentary",
+    "10": "momentary",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": {
+    "voltages": {
+     "6": 1.05,
+     "5": 1.05,
+     "12": 0.9768329436541819,
+     "8": 0.9964022600796474,
+     "14": 0.9087824966812184,
+     "10": 0.9516020133610601
+    },
+    "loadings": {
+     "11": 0.5989308180593825,
+     "7": 0.4888607333918071,
+     "13": 0.39142230779736,
+     "9": 0.29531472778063383
+    },
+    "violations": [],
+    "admissible": true
+   },
+   "regime_full": null
+  },
+  {
+   "key": "localization",
+   "title": "2. Локализация",
+   "actions": [
+    "Повреждённый участок отделён выключателями защиты.",
+    "Узлов, восстановленных после локализации, нет."
+   ],
+   "closed": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false,
+    "6": false,
+    "7": true,
+    "8": false,
+    "9": true,
+    "10": true,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "fault",
+    "4": "on",
+    "5": "reserve",
+    "6": "on",
+    "7": "reserve",
+    "8": "reserve",
+    "9": "reserve",
+    "10": "reserve",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "reserve",
+    "2": "on",
+    "3": "reserve",
+    "4": "on",
+    "5": "off",
+    "6": "off",
+    "7": "on",
+    "8": "off",
+    "9": "on",
+    "10": "on",
+    "11": "off",
+    "12": "reserve",
+    "13": "reserve",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "reserve",
+    "10": "reserve",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  },
+  {
+   "key": "repair",
+   "title": "4. Ремонт",
+   "actions": [
+    "Ремонт: ТР1 110/10 кВ 16 МВА; среднее время восстановления 35,0 ч (при нормальной погоде).",
+    "Все узлы получают питание."
+   ],
+   "closed": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false,
+    "6": false,
+    "7": true,
+    "8": false,
+    "9": true,
+    "10": true,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "repair",
+    "4": "on",
+    "5": "reserve",
+    "6": "on",
+    "7": "reserve",
+    "8": "reserve",
+    "9": "reserve",
+    "10": "reserve",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "reserve",
+    "2": "on",
+    "3": "reserve",
+    "4": "on",
+    "5": "off",
+    "6": "off",
+    "7": "on",
+    "8": "off",
+    "9": "on",
+    "10": "on",
+    "11": "off",
+    "12": "reserve",
+    "13": "reserve",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "reserve",
+    "10": "reserve",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  },
+  {
+   "key": "restored",
+   "title": "5. Нормальная схема восстановлена",
+   "actions": [
+    "Отказавший объект отремонтирован, аппараты возвращены в нормальное положение."
+   ],
+   "closed": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true,
+    "10": false,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [
+    6,
+    8,
+    10
+   ],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "on",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "on",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "off",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "off",
+    "11": "off",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "supplied",
+    "10": "supplied",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  }
+ ],
+ "nodes": [
+  {
+   "node": 8,
+   "name": "КТП-101 [8]",
+   "category": "C2 (АВР)",
+   "transferred": true,
+   "expected_h": 0.0,
+   "ens_mwh": 0.0,
+   "customers": 420
+  },
+  {
+   "node": 10,
+   "name": "КТП-102 [10]",
+   "category": "C2 (АВР)",
+   "transferred": true,
+   "expected_h": 0.0,
+   "ens_mwh": 0.0,
+   "customers": 180
+  },
+  {
+   "node": 12,
+   "name": "КТП-201 [12]",
+   "category": "C0",
+   "transferred": null,
+   "expected_h": 0.0,
+   "ens_mwh": 0.0,
+   "customers": 510
+  },
+  {
+   "node": 14,
+   "name": "КТП-202 [14]",
+   "category": "C0",
+   "transferred": null,
+   "expected_h": 0.0,
+   "ens_mwh": 0.0,
+   "customers": 290
+  }
+ ],
+ "totals": {
+  "customers_interrupted": 0,
+  "customer_hours": 0.0,
+  "saidi_contribution_h": 0.0,
+  "ens_mwh": 0.0,
+  "momentary_nodes": [
+   8,
+   10
+  ]
+ }
+}

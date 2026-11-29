@@ -12,6 +12,7 @@ import type {
   Run,
   RunIn,
   SimulationIn,
+  SimulationOut,
   Version,
 } from "./types";
 
@@ -73,7 +74,7 @@ export const api = {
   updateParamSet: (id: number, data: ParamSetIn) => request<ParamSet>("PUT", `/param-sets/${id}`, data),
   deleteParamSet: (id: number) => request<{ deleted: boolean }>("DELETE", `/param-sets/${id}`),
   simulate: (versionId: number, data: SimulationIn) =>
-    request<Record<string, unknown>>("POST", `/versions/${versionId}/simulate`, data),
+    request<SimulationOut>("POST", `/versions/${versionId}/simulate`, data),
   startRun: (data: RunIn) => request<Run>("POST", "/runs", data),
   run: (id: number, full = true) => request<Run>("GET", `/runs/${id}?full=${full}`),
   runs: (versionId?: number, kind?: string) => {

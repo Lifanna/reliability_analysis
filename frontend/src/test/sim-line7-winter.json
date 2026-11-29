@@ -1,0 +1,502 @@
+{
+ "failure": "element:7",
+ "failure_name": "ВЛ-10 кВ Ф-1 (уч. 1)",
+ "month": 1,
+ "day": 11,
+ "hour": 18,
+ "hour_of_year": 258,
+ "bad_weather": false,
+ "out_of_service": [],
+ "repair_h": 3.3333333333333335,
+ "switch_h": 1.0,
+ "zone_q": [
+  7,
+  8,
+  9,
+  10
+ ],
+ "zone_s": [
+  7,
+  8
+ ],
+ "steps": [
+  {
+   "key": "normal",
+   "title": "Нормальная схема",
+   "actions": [
+    "Все аппараты в нормальном положении."
+   ],
+   "closed": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true,
+    "10": false,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "on",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "on",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "off",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "off",
+    "11": "off",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "supplied",
+    "10": "supplied",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  },
+  {
+   "key": "protection",
+   "title": "1. Отказ и действие защиты",
+   "actions": [
+    "Отказ: ВЛ-10 кВ Ф-1 (уч. 1).",
+    "Защита отключает: Q 5–7.",
+    "Без напряжения: КТП-101 [8], КТП-102 [10]."
+   ],
+   "closed": {
+    "1": false,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true,
+    "10": false,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [
+    1
+   ],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "on",
+    "6": "on",
+    "7": "fault",
+    "8": "off",
+    "9": "zone",
+    "10": "off",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "off",
+    "2": "on",
+    "3": "off",
+    "4": "on",
+    "5": "off",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "off",
+    "11": "off",
+    "12": "off",
+    "13": "off",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "off",
+    "10": "off",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  },
+  {
+   "key": "localization",
+   "title": "2. Локализация",
+   "actions": [
+    "Отключены для отделения повреждённого участка Z_S: QS 8–9.",
+    "Узлов, восстановленных после локализации, нет."
+   ],
+   "closed": {
+    "1": false,
+    "2": true,
+    "3": false,
+    "4": true,
+    "5": false,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true,
+    "10": false,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [
+    3
+   ],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "on",
+    "6": "on",
+    "7": "fault",
+    "8": "off",
+    "9": "off",
+    "10": "off",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "off",
+    "2": "on",
+    "3": "off",
+    "4": "on",
+    "5": "off",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "off",
+    "11": "off",
+    "12": "off",
+    "13": "off",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "off",
+    "10": "off",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  },
+  {
+   "key": "transfer",
+   "title": "3. Перевод на резерв",
+   "actions": [
+    "Перевод на резерв в этот час недопустим по режиму (нарушены ограничения ниже); ждут ремонта: КТП-102 [10].",
+    "Напряжение КТП-202 [14]: 0,792 о.е. < 0,90",
+    "Напряжение КТП-102 [10]: 0,779 о.е. < 0,90"
+   ],
+   "closed": {
+    "1": false,
+    "2": true,
+    "3": false,
+    "4": true,
+    "5": false,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true,
+    "10": false,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "on",
+    "6": "on",
+    "7": "fault",
+    "8": "off",
+    "9": "off",
+    "10": "off",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "off",
+    "2": "on",
+    "3": "off",
+    "4": "on",
+    "5": "off",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "off",
+    "11": "off",
+    "12": "off",
+    "13": "off",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "off",
+    "10": "off",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": {
+    "voltages": {
+     "6": 1.05,
+     "12": 0.9331619427550555,
+     "14": 0.7920151485726008,
+     "10": 0.7787836991609377
+    },
+    "loadings": {
+     "11": 0.9477095424204421,
+     "13": 0.8095751823337101,
+     "15": 0.36081344442351815,
+     "9": 0.0
+    },
+    "violations": [
+     "Напряжение КТП-202 [14]: 0,792 о.е. < 0,90",
+     "Напряжение КТП-102 [10]: 0,779 о.е. < 0,90"
+    ],
+    "admissible": false
+   },
+   "regime_full": null
+  },
+  {
+   "key": "repair",
+   "title": "4. Ремонт",
+   "actions": [
+    "Ремонт: ВЛ-10 кВ Ф-1 (уч. 1); среднее время восстановления 3,3 ч (при нормальной погоде).",
+    "Ждут ремонта: КТП-101 [8], КТП-102 [10]."
+   ],
+   "closed": {
+    "1": false,
+    "2": true,
+    "3": false,
+    "4": true,
+    "5": false,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true,
+    "10": false,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "on",
+    "6": "on",
+    "7": "repair",
+    "8": "off",
+    "9": "off",
+    "10": "off",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "off",
+    "2": "on",
+    "3": "off",
+    "4": "on",
+    "5": "off",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "off",
+    "11": "off",
+    "12": "off",
+    "13": "off",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "off",
+    "10": "off",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  },
+  {
+   "key": "restored",
+   "title": "5. Нормальная схема восстановлена",
+   "actions": [
+    "Отказавший объект отремонтирован, аппараты возвращены в нормальное положение."
+   ],
+   "closed": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": false,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true,
+    "10": false,
+    "11": false,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true
+   },
+   "changed": [
+    1,
+    3
+   ],
+   "elements": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "on",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "on",
+    "11": "on",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "off"
+   },
+   "switches": {
+    "1": "on",
+    "2": "on",
+    "3": "on",
+    "4": "on",
+    "5": "off",
+    "6": "on",
+    "7": "on",
+    "8": "on",
+    "9": "on",
+    "10": "off",
+    "11": "off",
+    "12": "on",
+    "13": "on",
+    "14": "on",
+    "15": "on"
+   },
+   "nodes": {
+    "8": "supplied",
+    "10": "supplied",
+    "12": "supplied",
+    "14": "supplied"
+   },
+   "regime": null,
+   "regime_full": null
+  }
+ ],
+ "nodes": [
+  {
+   "node": 8,
+   "name": "КТП-101 [8]",
+   "category": "C3",
+   "transferred": null,
+   "expected_h": 3.3333333333333335,
+   "ens_mwh": 3.963084812502546,
+   "customers": 420
+  },
+  {
+   "node": 10,
+   "name": "КТП-102 [10]",
+   "category": "C2",
+   "transferred": false,
+   "expected_h": 3.3333333333333335,
+   "ens_mwh": 3.4552409662327177,
+   "customers": 180
+  },
+  {
+   "node": 12,
+   "name": "КТП-201 [12]",
+   "category": "C0",
+   "transferred": null,
+   "expected_h": 0.0,
+   "ens_mwh": 0.0,
+   "customers": 510
+  },
+  {
+   "node": 14,
+   "name": "КТП-202 [14]",
+   "category": "C0",
+   "transferred": null,
+   "expected_h": 0.0,
+   "ens_mwh": 0.0,
+   "customers": 290
+  }
+ ],
+ "totals": {
+  "customers_interrupted": 600,
+  "customer_hours": 2000.0,
+  "saidi_contribution_h": 1.4285714285714286,
+  "ens_mwh": 7.418325778735264,
+  "momentary_nodes": []
+ }
+}

@@ -232,6 +232,30 @@ class TopologyModel:
             return self._closed_normally(e) or (e.switch in closed_extra)
         return self._bfs([self.source], ok, removed, skip)
 
+    def energized(self, open_sw: set[int], closed_sw: set[int], removed_v: frozenset[Vertex],
+                  removed_e: frozenset[str]) -> frozenset[Vertex]:
+        """Вершины под напряжением при заданном положении аппаратов (остальные — в нормальном положении)."""
+        def ok(e: GEdge) -> bool:
+            if e.kind != "dev":
+                return True
+            if e.switch in open_sw:
+                return False
+            if e.switch in closed_sw:
+                return True
+            return self._closed_normally(e)
+        return frozenset(self._bfs([self.source], ok, removed_v, removed_e))
+
+    def representative(self, element_id: int) -> Vertex:
+        """Вершина, по которой судят о состоянии элемента: КТП — сама КТП, шины и источник — вершина, ветвь — её
+        начало."""
+        e = self.network.element(element_id)
+        if e.kind is ElementKind.LOAD_NODE:
+            return ("lp", element_id)
+        if e.kind.is_branch:
+            assert e.from_vertex is not None
+            return ("e", element_id, e.from_vertex)
+        return ("v", element_id)
+
     def failure_start(self, key: FailureKey) -> tuple[list[Vertex], frozenset[Vertex], frozenset[str]]:
         """Начальные вершины зоны, удаляемые вершины и рёбра самого отказавшего объекта."""
         kind, n = key

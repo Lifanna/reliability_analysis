@@ -113,11 +113,23 @@ def test_simulation(client: TestClient, ids: dict[str, int]) -> None:
     nodes = {n["node"]: n for n in res["nodes"]}
     assert nodes[8]["category"] == "C3" and nodes[10]["category"] == "C2" and nodes[12]["category"] == "C0"
     assert nodes[10]["transferred"] is False
-    step3 = res["stages"][2]
-    assert step3["regime"]["violations"] and not step3["regime"]["admissible"]
+    steps = {s["key"]: s for s in res["steps"]}
+    assert list(steps) == ["normal", "protection", "localization", "transfer", "repair", "restored"]
+    names = {s["id"]: s["name"] for s in _ok(client.get(f"/api/versions/{ids['version']}/network"))["switches"]}
+    assert [names[i] for i in steps["protection"]["changed"]] == ["Q 5–7"]  # защита отключает Q-10 Ф-1
+    assert steps["protection"]["elements"]["7"] == "fault" and steps["protection"]["nodes"]["8"] == "off"
+    assert [names[i] for i in steps["localization"]["changed"]] == ["QS 8–9"]
+    tr = steps["transfer"]
+    assert tr["changed"] == [] and tr["regime"]["violations"] and not tr["regime"]["admissible"]
+    assert steps["repair"]["elements"]["7"] == "repair"
     summer = _ok(client.post(f"/api/versions/{ids['version']}/simulate",
                              json={"failure": {"kind": "element", "id": 7}, "month": 7, "day": 1, "hour": 3}))
     assert {n["node"]: n for n in summer["nodes"]}[10]["transferred"] is True
+    tr = next(s for s in summer["steps"] if s["key"] == "transfer")
+    assert tr["nodes"]["10"] == "reserve" and tr["elements"]["15"] == "reserve" and tr["regime"]["admissible"]
+    abr = _ok(client.post(f"/api/versions/{ids['version']}/simulate", json={"failure": {"kind": "element", "id": 3}}))
+    s1a = next(s for s in abr["steps"] if s["key"] == "abr")
+    assert s1a["nodes"]["8"] == "momentary" and abr["totals"]["momentary_nodes"] == [8, 10]
     r = client.post(f"/api/versions/{ids['version']}/simulate", json={"failure": {"kind": "switch", "id": 10}})
     assert r.status_code == 404  # в главе 2 выключатели не отказывают
 

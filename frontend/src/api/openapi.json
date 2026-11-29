@@ -708,9 +708,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "additionalProperties": true,
-         "title": "Response Simulate Api Versions  Version Id  Simulate Post"
+         "$ref": "#/components/schemas/SimulationOut"
         }
        }
       }
@@ -1700,6 +1698,56 @@
     ],
     "title": "NetworkOut"
    },
+   "NodeResultOut": {
+    "properties": {
+     "node": {
+      "type": "integer",
+      "title": "Node"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "category": {
+      "type": "string",
+      "title": "Category"
+     },
+     "transferred": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transferred"
+     },
+     "expected_h": {
+      "type": "number",
+      "title": "Expected H"
+     },
+     "ens_mwh": {
+      "type": "number",
+      "title": "Ens Mwh"
+     },
+     "customers": {
+      "type": "integer",
+      "title": "Customers"
+     }
+    },
+    "type": "object",
+    "required": [
+     "node",
+     "name",
+     "category",
+     "transferred",
+     "expected_h",
+     "ens_mwh",
+     "customers"
+    ],
+    "title": "NodeResultOut"
+   },
    "ObservationIn": {
     "properties": {
      "name": {
@@ -1886,6 +1934,44 @@
     ],
     "title": "ProjectOut"
    },
+   "RegimeOut": {
+    "properties": {
+     "voltages": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Voltages"
+     },
+     "loadings": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Loadings"
+     },
+     "violations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Violations"
+     },
+     "admissible": {
+      "type": "boolean",
+      "title": "Admissible"
+     }
+    },
+    "type": "object",
+    "required": [
+     "voltages",
+     "loadings",
+     "violations",
+     "admissible"
+    ],
+    "title": "RegimeOut",
+    "description": "Режим в заданный час: напряжения вершин, о.е.; загрузка линий I/Iдоп; нарушенные ограничения."
+   },
    "RunIn": {
     "properties": {
      "param_set_id": {
@@ -2049,6 +2135,42 @@
     ],
     "title": "RunOut"
    },
+   "SimTotalsOut": {
+    "properties": {
+     "customers_interrupted": {
+      "type": "integer",
+      "title": "Customers Interrupted"
+     },
+     "customer_hours": {
+      "type": "number",
+      "title": "Customer Hours"
+     },
+     "saidi_contribution_h": {
+      "type": "number",
+      "title": "Saidi Contribution H"
+     },
+     "ens_mwh": {
+      "type": "number",
+      "title": "Ens Mwh"
+     },
+     "momentary_nodes": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Momentary Nodes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "customers_interrupted",
+     "customer_hours",
+     "saidi_contribution_h",
+     "ens_mwh",
+     "momentary_nodes"
+    ],
+    "title": "SimTotalsOut"
+   },
    "SimulationIn": {
     "properties": {
      "param_set_id": {
@@ -2119,6 +2241,190 @@
      "failure"
     ],
     "title": "SimulationIn"
+   },
+   "SimulationOut": {
+    "properties": {
+     "failure": {
+      "type": "string",
+      "title": "Failure"
+     },
+     "failure_name": {
+      "type": "string",
+      "title": "Failure Name"
+     },
+     "month": {
+      "type": "integer",
+      "title": "Month"
+     },
+     "day": {
+      "type": "integer",
+      "title": "Day"
+     },
+     "hour": {
+      "type": "integer",
+      "title": "Hour"
+     },
+     "hour_of_year": {
+      "type": "integer",
+      "title": "Hour Of Year"
+     },
+     "bad_weather": {
+      "type": "boolean",
+      "title": "Bad Weather"
+     },
+     "out_of_service": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Out Of Service"
+     },
+     "repair_h": {
+      "type": "number",
+      "title": "Repair H"
+     },
+     "switch_h": {
+      "type": "number",
+      "title": "Switch H"
+     },
+     "zone_q": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Zone Q"
+     },
+     "zone_s": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Zone S"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/StepOut"
+      },
+      "type": "array",
+      "title": "Steps"
+     },
+     "nodes": {
+      "items": {
+       "$ref": "#/components/schemas/NodeResultOut"
+      },
+      "type": "array",
+      "title": "Nodes"
+     },
+     "totals": {
+      "$ref": "#/components/schemas/SimTotalsOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "failure",
+     "failure_name",
+     "month",
+     "day",
+     "hour",
+     "hour_of_year",
+     "bad_weather",
+     "out_of_service",
+     "repair_h",
+     "switch_h",
+     "zone_q",
+     "zone_s",
+     "steps",
+     "nodes",
+     "totals"
+    ],
+    "title": "SimulationOut"
+   },
+   "StepOut": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "actions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Actions"
+     },
+     "closed": {
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "type": "object",
+      "title": "Closed"
+     },
+     "changed": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Changed"
+     },
+     "elements": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Elements"
+     },
+     "switches": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Switches"
+     },
+     "nodes": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Nodes"
+     },
+     "regime": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RegimeOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "regime_full": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RegimeOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "title",
+     "actions",
+     "closed",
+     "changed",
+     "elements",
+     "switches",
+     "nodes"
+    ],
+    "title": "StepOut",
+    "description": "Шаг имитации: положение аппаратов, состояние элементов (on/off/fault/zone/restored/reserve/repair),\nсостояние узлов (supplied/off/restored/reserve/momentary), режим на шаге перевода."
    },
    "SwitchData": {
     "properties": {
