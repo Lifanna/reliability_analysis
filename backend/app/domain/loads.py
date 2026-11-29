@@ -66,3 +66,19 @@ def load_curve(lp: LoadPoint, profiles: LoadProfileSet, hours: int = 8760) -> Fl
     b = (lp.p_peak_mw - lp.p_avg_mw) / (k.max() - k.mean())
     a = lp.p_avg_mw - b * k.mean()
     return a + b * k
+
+
+def profiles_to_dict(ps: LoadProfileSet) -> dict[str, object]:
+    return {"name": ps.name, "groups": {g.value: {"winter": list(p.winter), "summer_factor": p.summer_factor,
+                                                  "weekend_factor": p.weekend_factor,
+                                                  "summer_shift_h": p.summer_shift_h}
+                                        for g, p in ps.groups.items()}}
+
+
+def profiles_from_dict(d: dict[str, object]) -> LoadProfileSet:
+    groups = d["groups"]
+    assert isinstance(groups, dict)
+    return LoadProfileSet(str(d.get("name", "")), {
+        LoadGroup(g): GroupProfile(tuple(float(x) for x in v["winter"]), float(v["summer_factor"]),
+                                   float(v["weekend_factor"]), int(v.get("summer_shift_h", 1)))
+        for g, v in groups.items()})

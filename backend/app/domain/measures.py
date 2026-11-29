@@ -179,3 +179,49 @@ class MeasureEvaluator:
                     if e.stats.r < best.stats.r:
                         best = e
         return best
+
+
+# ---------------------------------------------------------------- хранение изменений мероприятия
+def modification_to_dict(m: Modification) -> dict[str, object]:
+    if isinstance(m, AddSwitch):
+        s = m.switch
+        return {"type": "add_switch", "id": s.id, "name": s.name, "kind": s.kind.value, "vertex": s.vertex,
+                "place": s.place.value, "element": s.element, "normally_closed": s.normally_closed, "abr": s.abr}
+    if isinstance(m, ChangeSwitchKind):
+        return {"type": "change_switch_kind", "switch_id": m.switch_id, "kind": m.kind.value}
+    if isinstance(m, ScaleFailureRate):
+        return {"type": "scale_failure_rate", "factor": m.factor, "element": m.element, "switch": m.switch}
+    if isinstance(m, SetVoltageBoost):
+        return {"type": "set_voltage_boost", "element": m.element, "boost_pu": m.boost_pu}
+    return {"type": "set_switch_time", "switch_id": m.switch_id, "t_switch_h": m.t_switch_h}
+
+
+def modification_from_dict(d: dict[str, object]) -> Modification:
+    t = d["type"]
+
+    def i(k: str) -> int:
+        v = d[k]
+        assert isinstance(v, int | float | str)
+        return int(v)
+
+    def f(k: str) -> float:
+        v = d[k]
+        assert isinstance(v, int | float | str)
+        return float(v)
+
+    def oi(k: str) -> int | None:
+        return None if d.get(k) is None else i(k)
+
+    if t == "add_switch":
+        return AddSwitch(SwitchDevice(i("id"), str(d["name"]), SwitchKind(str(d["kind"])), i("vertex"),
+                                      SwitchPlace(str(d["place"])), i("element"), bool(d.get("normally_closed", True)),
+                                      bool(d.get("abr", False))))
+    if t == "change_switch_kind":
+        return ChangeSwitchKind(i("switch_id"), SwitchKind(str(d["kind"])))
+    if t == "scale_failure_rate":
+        return ScaleFailureRate(f("factor"), oi("element"), oi("switch"))
+    if t == "set_voltage_boost":
+        return SetVoltageBoost(i("element"), f("boost_pu"))
+    if t == "set_switch_time":
+        return SetSwitchTime(i("switch_id"), f("t_switch_h"))
+    raise ValueError(f"Неизвестное изменение мероприятия: {t}")

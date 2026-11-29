@@ -71,3 +71,23 @@ class MethodParams:
 def dissertation_params() -> MethodParams:
     """Набор «значения диссертации» (кнопка «Восстановить значения диссертации»)."""
     return MethodParams()
+
+
+def params_to_dict(p: MethodParams) -> dict[str, object]:
+    """Параметры метода в виде словаря (для хранения и обмена)."""
+    from dataclasses import asdict
+
+    d = asdict(p)
+    d["pi_weighting"] = p.pi_weighting.value
+    return d
+
+
+def params_from_dict(d: dict[str, object]) -> MethodParams:
+    """Обратное преобразование; неизвестные ключи отбрасываются, недостающие — значения диссертации."""
+    from dataclasses import fields
+
+    names = {f.name for f in fields(MethodParams)}
+    kw = {k: v for k, v in d.items() if k in names}
+    if "pi_weighting" in kw:
+        kw["pi_weighting"] = PiWeighting(str(kw["pi_weighting"]))
+    return MethodParams(**kw)  # type: ignore[arg-type]

@@ -1,0 +1,163 @@
+"""Интеграционные тесты API с тестовой БД: миграции, заполнение данными диссертации, сценарии.
+
+По умолчанию — временная БД SQLite в памяти; с переменной окружения TEST_DATABASE_URL — тестовая база PostgreSQL
+(она очищается перед тестами).
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+from app.api.main import create_app
+from app.config import Settings, get_settings
+from app.infrastructure.db.uow import make_engine
+
+DATA = Path(__file__).resolve().parents[3] / "data"
+
+
+@pytest.fixture(scope="module")
+def client() -> Iterator[TestClient]:
+    url = os.environ.get("TEST_DATABASE_URL") or get_settings().test_database_url or "sqlite://"
+    engine = make_engine(url)
+    if url.startswith("postgresql"):
+        with engine.begin() as conn:
+            conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    st = Settings(database_url=url, data_dir=DATA, frontend_dir=Path("нет"))
+    app = create_app(st, engine=engine, sync_jobs=True)
+    with TestClient(app) as c:
+        yield c
+
+
+def _ok(r: Any) -> Any:
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+@pytest.fixture(scope="module")
+def ids(client: TestClient) -> dict[str, int]:
+    projects = _ok(client.get("/api/projects"))
+    frag = next(p for p in projects if p["name"].startswith("Фрагмент"))
+    sets = {s["name"]: s["id"] for s in _ok(client.get("/api/param-sets"))}
+    return {"project": frag["id"], "version": frag["versions"][0]["id"],
+            "ch3": sets["Глава 3: выключатели отказывают"]}
+
+
+def test_health(client: TestClient) -> None:
+    assert _ok(client.get("/api/health"))["status"] == "ok"
+
+
+def test_bootstrap_and_network(client: TestClient, ids: dict[str, int]) -> None:
+    projects = _ok(client.get("/api/projects"))
+    assert len(projects) == 2
+    net = _ok(client.get(f"/api/versions/{ids['version']}/network"))
+    assert len(net["elements"]) == 15 and len(net["load_points"]) == 4
+    sv = next(s for s in net["switches"] if s["name"] == "СВ-10")
+    assert sv["abr"] and not sv["normally_closed"] and sv["lam_per_year"] == pytest.approx(0.01)
+    line7 = next(e for e in net["elements"] if e["id"] == 7)
+    assert line7["lam_per_year"] == pytest.approx(0.065 * 4.5) and line7["wire"] == "АС-95/16"
+
+
+def test_param_sets(client: TestClient) -> None:
+    d = _ok(client.get("/api/param-sets/dissertation"))
+    assert d["is_dissertation"] and d["params"]["u_bus_pu"] == 1.05 and d["params"]["q_bad"] == 0.5
+    r = client.put(f"/api/param-sets/{d['id']}", json={"name": "x", "params": {}})
+    assert r.status_code == 403  # «значения диссертации» не меняются
+    new = _ok(client.post("/api/param-sets", json={"name": "Мой набор", "params": {**d["params"], "t_switch_h": 0.5}}))
+    assert new["params"]["t_switch_h"] == 0.5 and not new["is_dissertation"]
+
+
+def test_positions(client: TestClient, ids: dict[str, int]) -> None:
+    v = ids["version"]
+    _ok(client.put(f"/api/versions/{v}/positions", json=[{"kind": "element", "number": 7, "x": 10, "y": 20}]))
+    e7 = next(e for e in _ok(client.get(f"/api/versions/{v}/network"))["elements"] if e["id"] == 7)
+    assert (e7["x"], e7["y"]) == (10, 20)
+
+
+def test_simulation(client: TestClient, ids: dict[str, int]) -> None:
+    """Отказ участка [7] 10 января в 18 ч в непогоду: перевод узла 10 недопустим по напряжению."""
+    res = _ok(client.post(f"/api/versions/{ids['version']}/simulate",
+                          json={"failure": {"kind": "element", "id": 7}, "month": 1, "day": 11, "hour": 18,
+                                "bad_weather": True}))
+    nodes = {n["node"]: n for n in res["nodes"]}
+    assert nodes[8]["category"] == "C3" and nodes[10]["category"] == "C2" and nodes[12]["category"] == "C0"
+    assert nodes[10]["transferred"] is False
+    step3 = res["stages"][2]
+    assert step3["regime"]["violations"] and not step3["regime"]["admissible"]
+    summer = _ok(client.post(f"/api/versions/{ids['version']}/simulate",
+                             json={"failure": {"kind": "element", "id": 7}, "month": 7, "day": 1, "hour": 3}))
+    assert {n["node"]: n for n in summer["nodes"]}[10]["transferred"] is True
+    r = client.post(f"/api/versions/{ids['version']}/simulate", json={"failure": {"kind": "switch", "id": 10}})
+    assert r.status_code == 404  # в главе 2 выключатели не отказывают
+
+
+def test_indices_and_cache(client: TestClient, ids: dict[str, int]) -> None:
+    body = {"kind": "indices", "version_id": ids["version"]}
+    run = _ok(client.post("/api/runs", json=body))
+    assert run["status"] == "done" and not run["cached"]
+    s = run["result"]["system"]
+    assert s["U"]["saidi"] == pytest.approx(2.48, abs=0.006) and s["U0"]["saidi"] == pytest.approx(3.16, abs=0.006)
+    assert run["result"]["kr_system"] == pytest.approx(0.71, abs=0.006)
+    assert any(m["node"] == 10 and m["failure"] == "element:7" for m in run["result"]["transfer_maps"])
+    again = _ok(client.post("/api/runs", json=body))
+    assert again["cached"] and again["id"] == run["id"]
+    tables = _ok(client.get(f"/api/runs/{run['id']}/tables"))
+    assert len(tables["system"]) == 3 and len(tables["nodes"]) == 12
+    net = _ok(client.get(f"/api/versions/{ids['version']}/network"))
+    assert net["version"]["frozen"]  # по версии есть расчёт
+
+
+def test_k4(client: TestClient, ids: dict[str, int]) -> None:
+    run = _ok(client.post("/api/runs", json={"kind": "k4", "version_id": ids["version"],
+                                             "options": {"years": [2030], "delta_r": True}}))
+    assert run["status"] == "done", run["error"]
+    b = run["result"]["base"]["saidi"]
+    assert b["mean"] == pytest.approx(2.486, rel=0.02) and b["r"] == pytest.approx(0.228, abs=0.01)
+    assert run["result"]["delta_r"][0]["failure"] == "element:11"
+    assert [f["year"] for f in run["result"]["forecast"]] == [2025, 2030]
+
+
+def test_bayes(client: TestClient, ids: dict[str, int]) -> None:
+    obs = _ok(client.get(f"/api/projects/{ids['project']}/observations"))[0]
+    run = _ok(client.post("/api/runs", json={"kind": "bayes", "version_id": ids["version"], "param_set_id": ids["ch3"],
+                                             "options": {"observation_id": obs["id"], "draws": 20}}))
+    assert run["status"] == "done", run["error"]
+    assert run["result"]["theta"]["lines"] == pytest.approx(0.247, rel=0.02)
+    assert run["result"]["k4_plugin"]["r"] == pytest.approx(0.051, abs=0.003)
+
+
+def test_import_files(client: TestClient) -> None:
+    d = DATA / "fragment"
+    files = [("files", (p.name, p.read_bytes(), "text/csv")) for p in sorted(d.iterdir())
+             if p.suffix in (".csv", ".toml")]
+    v = _ok(client.post("/api/projects/import", data={"name": "Загруженная сеть"}, files=files))
+    net = _ok(client.get(f"/api/versions/{v['id']}/network"))
+    assert len(net["switches"]) == 15
+    bad = client.post("/api/projects/import", data={"name": "x"}, files=[("files", ("readme.txt", b"1", "text/plain"))])
+    assert bad.status_code == 422
+
+
+def test_not_found(client: TestClient) -> None:
+    assert client.get("/api/versions/9999/network").status_code == 404
+    assert client.get("/api/runs/9999").status_code == 404
+
+
+@pytest.mark.slow
+def test_measures(client: TestClient, ids: dict[str, int]) -> None:
+    theta = {"lines": 0.247, "breakers": 0.900, "trafos": 0.873, "other": 0.919}
+    ms = _ok(client.get(f"/api/projects/{ids['project']}/measures"))
+    assert [m["code"] for m in ms] == ["M1", "M2", "M3", "M4", "M5", "M6"]
+    assert sum(m["cost"] for m in ms) == pytest.approx(122.0)
+    run = _ok(client.post("/api/runs", json={"kind": "measures", "version_id": ids["version"],
+                                             "param_set_id": ids["ch3"], "theta": theta,
+                                             "options": {"programs": [["M1", "M4"]]}}))
+    assert run["status"] == "done", run["error"]
+    m5 = next(m for m in run["result"]["measures"] if m["codes"] == ["M5"])
+    assert m5["d_saidi"] == pytest.approx(0.2417, abs=0.003)
+    assert run["result"]["rank_e_r"][0] == "M1"
