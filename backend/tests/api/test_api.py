@@ -75,9 +75,34 @@ def test_param_sets(client: TestClient) -> None:
 
 def test_positions(client: TestClient, ids: dict[str, int]) -> None:
     v = ids["version"]
-    _ok(client.put(f"/api/versions/{v}/positions", json=[{"kind": "element", "number": 7, "x": 10, "y": 20}]))
-    e7 = next(e for e in _ok(client.get(f"/api/versions/{v}/network"))["elements"] if e["id"] == 7)
-    assert (e7["x"], e7["y"]) == (10, 20)
+    net = _ok(client.get(f"/api/versions/{v}/network"))
+    assert not net["layout_saved"]
+    auto = {x["id"]: x for x in net["vertices"]}
+    assert auto[1]["y"] < auto[2]["y"] < auto[5]["y"] < auto[8]["y"] < auto[10]["y"]  # источник сверху
+    assert auto[5]["y"] == auto[6]["y"] and auto[10]["y"] == auto[14]["y"]  # секции и концы фидеров рядом
+    _ok(client.put(f"/api/versions/{v}/positions", json=[{"vertex": 8, "x": 10, "y": 20}]))
+    net = _ok(client.get(f"/api/versions/{v}/network"))
+    v8 = next(x for x in net["vertices"] if x["id"] == 8)
+    assert net["layout_saved"] and (v8["x"], v8["y"]) == (10, 20) and v8["kind"] == "load_node"
+
+
+def test_save_network_version(client: TestClient, ids: dict[str, int]) -> None:
+    """Правка данных сети: новая версия, исходная не меняется; ошибка структуры — отказ."""
+    v = ids["version"]
+    net = _ok(client.get(f"/api/versions/{v}/network"))
+    body = {k: net[k] for k in ("name", "source_vertex", "elements", "switches", "load_points", "type_reliability")}
+    for e in body["elements"]:
+        if e["id"] == 7:
+            e["length_km"] = 6.0
+    nv = _ok(client.post(f"/api/versions/{v}/network", json={**body, "label": "уч. 7 — 6 км"}))
+    assert nv["number"] == 2
+    new = _ok(client.get(f"/api/versions/{nv['id']}/network"))
+    assert next(e for e in new["elements"] if e["id"] == 7)["lam_per_year"] == pytest.approx(0.065 * 6)
+    assert new["layout_saved"]  # расположение перенесено из исходной версии
+    old = _ok(client.get(f"/api/versions/{v}/network"))
+    assert next(e for e in old["elements"] if e["id"] == 7)["length_km"] == 4.5
+    bad = {**body, "source_vertex": 999}
+    assert client.post(f"/api/versions/{v}/network", json=bad).status_code == 422
 
 
 def test_simulation(client: TestClient, ids: dict[str, int]) -> None:

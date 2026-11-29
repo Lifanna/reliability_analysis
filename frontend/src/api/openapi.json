@@ -1,0 +1,2508 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Надёжность распределительных сетей до 110 кВ",
+  "description": "Режимно-вероятностный метод оценки надёжности (К1–К4), главы 2–3 диссертации",
+  "version": "0.2.0"
+ },
+ "paths": {
+  "/api/health": {
+   "get": {
+    "tags": [
+     "служебное"
+    ],
+    "summary": "Health",
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object",
+         "title": "Response Health Api Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects": {
+   "get": {
+    "tags": [
+     "сеть"
+    ],
+    "summary": "Projects",
+    "operationId": "projects_api_projects_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ProjectOut"
+         },
+         "type": "array",
+         "title": "Response Projects Api Projects Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/import": {
+   "post": {
+    "tags": [
+     "сеть"
+    ],
+    "summary": "Загрузить сеть из файлов CSV/TOML (новый проект или новая версия)",
+    "operationId": "import_files_api_projects_import_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_import_files_api_projects_import_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/versions/{version_id}/network": {
+   "get": {
+    "tags": [
+     "сеть"
+    ],
+    "summary": "Network",
+    "operationId": "network_api_versions__version_id__network_get",
+    "parameters": [
+     {
+      "name": "version_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Version Id"
+      }
+     },
+     {
+      "name": "auto_layout",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Auto Layout"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NetworkOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "сеть"
+    ],
+    "summary": "Сохранить исправленные данные сети новой версией",
+    "operationId": "save_network_api_versions__version_id__network_post",
+    "parameters": [
+     {
+      "name": "version_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Version Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NetworkIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/versions/{version_id}/positions": {
+   "put": {
+    "tags": [
+     "сеть"
+    ],
+    "summary": "Сохранить расположение вершин на схеме",
+    "operationId": "positions_api_versions__version_id__positions_put",
+    "parameters": [
+     {
+      "name": "version_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Version Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/PositionIn"
+        },
+        "title": "Data"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "integer"
+         },
+         "title": "Response Positions Api Versions  Version Id  Positions Put"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/measures": {
+   "get": {
+    "tags": [
+     "мероприятия"
+    ],
+    "summary": "Measures",
+    "operationId": "measures_api_projects__project_id__measures_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/MeasureOut"
+         },
+         "title": "Response Measures Api Projects  Project Id  Measures Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/measures/{measure_id}": {
+   "put": {
+    "tags": [
+     "мероприятия"
+    ],
+    "summary": "Изменить количество и цену единицы",
+    "operationId": "measure_cost_api_measures__measure_id__put",
+    "parameters": [
+     {
+      "name": "measure_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Measure Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MeasureCostIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeasureOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/projects/{project_id}/observations": {
+   "get": {
+    "tags": [
+     "байес"
+    ],
+    "summary": "Observations",
+    "operationId": "observations_api_projects__project_id__observations_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ObservationOut"
+         },
+         "title": "Response Observations Api Projects  Project Id  Observations Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "байес"
+    ],
+    "summary": "Add Observation",
+    "operationId": "add_observation_api_projects__project_id__observations_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservationIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ObservationOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/param-sets": {
+   "get": {
+    "tags": [
+     "параметры"
+    ],
+    "summary": "Param Sets",
+    "operationId": "param_sets_api_param_sets_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ParamSetOut"
+         },
+         "type": "array",
+         "title": "Response Param Sets Api Param Sets Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "параметры"
+    ],
+    "summary": "Create Param Set",
+    "operationId": "create_param_set_api_param_sets_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ParamSetIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ParamSetOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/param-sets/dissertation": {
+   "get": {
+    "tags": [
+     "параметры"
+    ],
+    "summary": "Значения диссертации",
+    "operationId": "param_set_dissertation_api_param_sets_dissertation_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ParamSetOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/param-sets/{set_id}": {
+   "get": {
+    "tags": [
+     "параметры"
+    ],
+    "summary": "Param Set",
+    "operationId": "param_set_api_param_sets__set_id__get",
+    "parameters": [
+     {
+      "name": "set_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Set Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ParamSetOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "параметры"
+    ],
+    "summary": "Update Param Set",
+    "operationId": "update_param_set_api_param_sets__set_id__put",
+    "parameters": [
+     {
+      "name": "set_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Set Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ParamSetIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ParamSetOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "параметры"
+    ],
+    "summary": "Delete Param Set",
+    "operationId": "delete_param_set_api_param_sets__set_id__delete",
+    "parameters": [
+     {
+      "name": "set_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Set Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Delete Param Set Api Param Sets  Set Id  Delete"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/versions/{version_id}/simulate": {
+   "post": {
+    "tags": [
+     "имитация"
+    ],
+    "summary": "Имитация отказа: защита → локализация → перевод на резерв → ремонт",
+    "operationId": "simulate_api_versions__version_id__simulate_post",
+    "parameters": [
+     {
+      "name": "version_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Version Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SimulationIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Simulate Api Versions  Version Id  Simulate Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs": {
+   "post": {
+    "tags": [
+     "расчёты"
+    ],
+    "summary": "Запустить расчёт (показатели, К4, чувствительность, мероприятия, байес)",
+    "operationId": "start_run_api_runs_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "расчёты"
+    ],
+    "summary": "Runs",
+    "operationId": "runs_api_runs_get",
+    "parameters": [
+     {
+      "name": "version_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Version Id"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RunOut"
+         },
+         "title": "Response Runs Api Runs Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}": {
+   "get": {
+    "tags": [
+     "расчёты"
+    ],
+    "summary": "Состояние и результат расчёта",
+    "operationId": "run_api_runs__run_id__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "full",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true,
+       "title": "Full"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/tables": {
+   "get": {
+    "tags": [
+     "расчёты"
+    ],
+    "summary": "Таблицы показателей узлов и сети (для сравнения)",
+    "operationId": "run_tables_api_runs__run_id__tables_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Run Tables Api Runs  Run Id  Tables Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Body_import_files_api_projects_import_post": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "files": {
+      "items": {
+       "type": "string",
+       "contentMediaType": "application/octet-stream"
+      },
+      "type": "array",
+      "title": "Files"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "files"
+    ],
+    "title": "Body_import_files_api_projects_import_post"
+   },
+   "ElementData": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "ext_grid",
+       "bus",
+       "trafo",
+       "line",
+       "load_node"
+      ],
+      "title": "Kind"
+     },
+     "from_vertex": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "From Vertex"
+     },
+     "to_vertex": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "To Vertex"
+     },
+     "normally_closed": {
+      "type": "boolean",
+      "title": "Normally Closed",
+      "default": true
+     },
+     "length_km": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Length Km"
+     },
+     "vn_kv": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vn Kv"
+     },
+     "bus": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bus"
+     },
+     "wire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wire"
+     },
+     "r0_ohm_km": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R0 Ohm Km"
+     },
+     "x0_ohm_km": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X0 Ohm Km"
+     },
+     "i_max_a": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "I Max A"
+     },
+     "trafo_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trafo Type"
+     },
+     "sn_mva": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sn Mva"
+     },
+     "uk_percent": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Uk Percent"
+     },
+     "pk_kw": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pk Kw"
+     },
+     "own_lam_per_year": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own Lam Per Year",
+      "description": "индивидуальная λ, 1/год (иначе — по типу)"
+     },
+     "own_t_repair_h": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own T Repair H",
+      "description": "индивидуальное время восстановления, ч"
+     },
+     "voltage_boost_pu": {
+      "type": "number",
+      "title": "Voltage Boost Pu",
+      "default": 0.0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind"
+    ],
+    "title": "ElementData",
+    "description": "Элемент сети: данные для редактирования (индивидуальные λ и r — если не по типу)."
+   },
+   "ElementOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "ext_grid",
+       "bus",
+       "trafo",
+       "line",
+       "load_node"
+      ],
+      "title": "Kind"
+     },
+     "from_vertex": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "From Vertex"
+     },
+     "to_vertex": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "To Vertex"
+     },
+     "normally_closed": {
+      "type": "boolean",
+      "title": "Normally Closed",
+      "default": true
+     },
+     "length_km": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Length Km"
+     },
+     "vn_kv": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vn Kv"
+     },
+     "bus": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bus"
+     },
+     "wire": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wire"
+     },
+     "r0_ohm_km": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R0 Ohm Km"
+     },
+     "x0_ohm_km": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X0 Ohm Km"
+     },
+     "i_max_a": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "I Max A"
+     },
+     "trafo_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trafo Type"
+     },
+     "sn_mva": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sn Mva"
+     },
+     "uk_percent": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Uk Percent"
+     },
+     "pk_kw": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pk Kw"
+     },
+     "own_lam_per_year": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own Lam Per Year",
+      "description": "индивидуальная λ, 1/год (иначе — по типу)"
+     },
+     "own_t_repair_h": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own T Repair H",
+      "description": "индивидуальное время восстановления, ч"
+     },
+     "voltage_boost_pu": {
+      "type": "number",
+      "title": "Voltage Boost Pu",
+      "default": 0.0
+     },
+     "lam_per_year": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lam Per Year"
+     },
+     "t_repair_h": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "T Repair H"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind"
+    ],
+    "title": "ElementOut"
+   },
+   "FailureRef": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "element",
+       "switch"
+      ],
+      "title": "Kind"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "id"
+    ],
+    "title": "FailureRef"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "LoadPointData": {
+    "properties": {
+     "element": {
+      "type": "integer",
+      "title": "Element"
+     },
+     "feeder": {
+      "type": "string",
+      "title": "Feeder",
+      "default": ""
+     },
+     "group": {
+      "type": "string",
+      "enum": [
+       "быт",
+       "кб",
+       "сх"
+      ],
+      "title": "Group"
+     },
+     "customers": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Customers"
+     },
+     "p_avg_mw": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "P Avg Mw"
+     },
+     "p_peak_mw": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "P Peak Mw"
+     },
+     "customer_type": {
+      "type": "string",
+      "title": "Customer Type",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "element",
+     "group",
+     "customers",
+     "p_avg_mw",
+     "p_peak_mw"
+    ],
+    "title": "LoadPointData"
+   },
+   "MeasureCostIn": {
+    "properties": {
+     "quantity": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "Quantity"
+     },
+     "unit_cost": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "Unit Cost"
+     }
+    },
+    "type": "object",
+    "required": [
+     "quantity",
+     "unit_cost"
+    ],
+    "title": "MeasureCostIn"
+   },
+   "MeasureOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "quantity": {
+      "type": "number",
+      "title": "Quantity"
+     },
+     "unit_cost": {
+      "type": "number",
+      "title": "Unit Cost"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "cost": {
+      "type": "number",
+      "title": "Cost"
+     },
+     "modifications": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Modifications"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "name",
+     "quantity",
+     "unit_cost",
+     "unit",
+     "cost",
+     "modifications"
+    ],
+    "title": "MeasureOut"
+   },
+   "NetworkIn": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "default": "изменено в интерфейсе"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "source_vertex": {
+      "type": "integer",
+      "title": "Source Vertex"
+     },
+     "elements": {
+      "items": {
+       "$ref": "#/components/schemas/ElementData"
+      },
+      "type": "array",
+      "title": "Elements"
+     },
+     "switches": {
+      "items": {
+       "$ref": "#/components/schemas/SwitchData"
+      },
+      "type": "array",
+      "title": "Switches"
+     },
+     "load_points": {
+      "items": {
+       "$ref": "#/components/schemas/LoadPointData"
+      },
+      "type": "array",
+      "title": "Load Points"
+     },
+     "type_reliability": {
+      "items": {
+       "$ref": "#/components/schemas/TypeReliabilityData"
+      },
+      "type": "array",
+      "title": "Type Reliability"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "source_vertex",
+     "elements",
+     "switches",
+     "load_points",
+     "type_reliability"
+    ],
+    "title": "NetworkIn",
+    "description": "Исправленные данные сети — сохраняются новой версией."
+   },
+   "NetworkOut": {
+    "properties": {
+     "version": {
+      "$ref": "#/components/schemas/VersionOut"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "source_vertex": {
+      "type": "integer",
+      "title": "Source Vertex"
+     },
+     "elements": {
+      "items": {
+       "$ref": "#/components/schemas/ElementOut"
+      },
+      "type": "array",
+      "title": "Elements"
+     },
+     "switches": {
+      "items": {
+       "$ref": "#/components/schemas/SwitchOut"
+      },
+      "type": "array",
+      "title": "Switches"
+     },
+     "load_points": {
+      "items": {
+       "$ref": "#/components/schemas/LoadPointData"
+      },
+      "type": "array",
+      "title": "Load Points"
+     },
+     "type_reliability": {
+      "items": {
+       "$ref": "#/components/schemas/TypeReliabilityData"
+      },
+      "type": "array",
+      "title": "Type Reliability"
+     },
+     "vertices": {
+      "items": {
+       "$ref": "#/components/schemas/VertexOut"
+      },
+      "type": "array",
+      "title": "Vertices"
+     },
+     "layout_saved": {
+      "type": "boolean",
+      "title": "Layout Saved"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "name",
+     "source_vertex",
+     "elements",
+     "switches",
+     "load_points",
+     "type_reliability",
+     "vertices",
+     "layout_saved"
+    ],
+    "title": "NetworkOut"
+   },
+   "ObservationIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "years": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "title": "Years"
+     },
+     "total": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Total"
+     },
+     "by_group": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "By Group"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "years",
+     "total"
+    ],
+    "title": "ObservationIn"
+   },
+   "ObservationOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "years": {
+      "type": "number",
+      "title": "Years"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "by_group": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "By Group"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "years",
+     "total",
+     "by_group",
+     "source"
+    ],
+    "title": "ObservationOut"
+   },
+   "ParamSetIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "params"
+    ],
+    "title": "ParamSetIn"
+   },
+   "ParamSetOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "is_dissertation": {
+      "type": "boolean",
+      "title": "Is Dissertation"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "is_dissertation",
+     "params"
+    ],
+    "title": "ParamSetOut"
+   },
+   "PositionIn": {
+    "properties": {
+     "vertex": {
+      "type": "integer",
+      "title": "Vertex"
+     },
+     "x": {
+      "type": "number",
+      "title": "X"
+     },
+     "y": {
+      "type": "number",
+      "title": "Y"
+     }
+    },
+    "type": "object",
+    "required": [
+     "vertex",
+     "x",
+     "y"
+    ],
+    "title": "PositionIn"
+   },
+   "ProjectOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "versions": {
+      "items": {
+       "$ref": "#/components/schemas/VersionOut"
+      },
+      "type": "array",
+      "title": "Versions",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "description",
+     "created_at"
+    ],
+    "title": "ProjectOut"
+   },
+   "RunIn": {
+    "properties": {
+     "param_set_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Param Set Id"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params",
+      "description": "изменения параметров метода к набору"
+     },
+     "theta": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Theta",
+      "description": "множители θ по группам (байес)"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "indices",
+       "k4",
+       "sensitivity",
+       "measures",
+       "bayes"
+      ],
+      "title": "Kind"
+     },
+     "version_id": {
+      "type": "integer",
+      "title": "Version Id"
+     },
+     "options": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Options"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "version_id"
+    ],
+    "title": "RunIn"
+   },
+   "RunOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "progress": {
+      "type": "number",
+      "title": "Progress"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "network_version_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Network Version Id"
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     },
+     "duration_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration S"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "cached": {
+      "type": "boolean",
+      "title": "Cached",
+      "default": false
+     },
+     "inputs": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inputs"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "progress",
+     "message",
+     "network_version_id"
+    ],
+    "title": "RunOut"
+   },
+   "SimulationIn": {
+    "properties": {
+     "param_set_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Param Set Id"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params",
+      "description": "изменения параметров метода к набору"
+     },
+     "theta": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Theta",
+      "description": "множители θ по группам (байес)"
+     },
+     "failure": {
+      "$ref": "#/components/schemas/FailureRef"
+     },
+     "month": {
+      "type": "integer",
+      "maximum": 12.0,
+      "minimum": 1.0,
+      "title": "Month",
+      "default": 1
+     },
+     "day": {
+      "type": "integer",
+      "maximum": 31.0,
+      "minimum": 1.0,
+      "title": "Day",
+      "default": 15
+     },
+     "hour": {
+      "type": "integer",
+      "maximum": 23.0,
+      "minimum": 0.0,
+      "title": "Hour",
+      "default": 18
+     },
+     "bad_weather": {
+      "type": "boolean",
+      "title": "Bad Weather",
+      "default": false
+     },
+     "out_of_service": {
+      "items": {
+       "$ref": "#/components/schemas/FailureRef"
+      },
+      "type": "array",
+      "title": "Out Of Service",
+      "description": "объекты, уже находящиеся в ремонте"
+     }
+    },
+    "type": "object",
+    "required": [
+     "failure"
+    ],
+    "title": "SimulationIn"
+   },
+   "SwitchData": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "breaker",
+       "fuse",
+       "recloser",
+       "disconnector",
+       "tie"
+      ],
+      "title": "Kind"
+     },
+     "vertex": {
+      "type": "integer",
+      "title": "Vertex"
+     },
+     "place": {
+      "type": "string",
+      "enum": [
+       "branch_end",
+       "bus_coupler",
+       "load_tap"
+      ],
+      "title": "Place"
+     },
+     "element": {
+      "type": "integer",
+      "title": "Element"
+     },
+     "normally_closed": {
+      "type": "boolean",
+      "title": "Normally Closed",
+      "default": true
+     },
+     "abr": {
+      "type": "boolean",
+      "title": "Abr",
+      "default": false
+     },
+     "own_lam_per_year": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own Lam Per Year"
+     },
+     "own_t_repair_h": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own T Repair H"
+     },
+     "q_stuck": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Q Stuck",
+      "default": 0.0
+     },
+     "t_switch_h": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "T Switch H"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "vertex",
+     "place",
+     "element"
+    ],
+    "title": "SwitchData"
+   },
+   "SwitchOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "breaker",
+       "fuse",
+       "recloser",
+       "disconnector",
+       "tie"
+      ],
+      "title": "Kind"
+     },
+     "vertex": {
+      "type": "integer",
+      "title": "Vertex"
+     },
+     "place": {
+      "type": "string",
+      "enum": [
+       "branch_end",
+       "bus_coupler",
+       "load_tap"
+      ],
+      "title": "Place"
+     },
+     "element": {
+      "type": "integer",
+      "title": "Element"
+     },
+     "normally_closed": {
+      "type": "boolean",
+      "title": "Normally Closed",
+      "default": true
+     },
+     "abr": {
+      "type": "boolean",
+      "title": "Abr",
+      "default": false
+     },
+     "own_lam_per_year": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own Lam Per Year"
+     },
+     "own_t_repair_h": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Own T Repair H"
+     },
+     "q_stuck": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Q Stuck",
+      "default": 0.0
+     },
+     "t_switch_h": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "T Switch H"
+     },
+     "lam_per_year": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lam Per Year"
+     },
+     "t_repair_h": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "T Repair H"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "vertex",
+     "place",
+     "element"
+    ],
+    "title": "SwitchOut"
+   },
+   "TypeReliabilityData": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "lam_per_year": {
+      "type": "number",
+      "minimum": 0.0,
+      "title": "Lam Per Year"
+     },
+     "t_repair_h": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "title": "T Repair H"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "lam_per_year",
+     "t_repair_h"
+    ],
+    "title": "TypeReliabilityData"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VersionOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "project_id": {
+      "type": "integer",
+      "title": "Project Id"
+     },
+     "number": {
+      "type": "integer",
+      "title": "Number"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "frozen": {
+      "type": "boolean",
+      "title": "Frozen"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "project_id",
+     "number",
+     "label",
+     "frozen",
+     "created_at"
+    ],
+    "title": "VersionOut"
+   },
+   "VertexOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "vn_kv": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vn Kv"
+     },
+     "x": {
+      "type": "number",
+      "title": "X"
+     },
+     "y": {
+      "type": "number",
+      "title": "Y"
+     },
+     "bar": {
+      "type": "boolean",
+      "title": "Bar",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "name",
+     "vn_kv",
+     "x",
+     "y"
+    ],
+    "title": "VertexOut",
+    "description": "Вершина схемы и её положение (сохранённое или автоматическое)."
+   }
+  }
+ }
+}

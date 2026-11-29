@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile
 from app.application.dto import (
     MeasureCostIn,
     MeasureOut,
+    NetworkIn,
     NetworkOut,
     ObservationIn,
     ObservationOut,
@@ -49,14 +50,20 @@ async def import_files(c: C, name: Annotated[str, Form()], files: Annotated[list
 
 
 @router.get("/versions/{version_id}/network", response_model=NetworkOut, tags=["сеть"])
-def network(c: C, version_id: int) -> NetworkOut:
-    return c.get_network(version_id)
+def network(c: C, version_id: int, auto_layout: bool = False) -> NetworkOut:
+    return c.get_network(version_id, auto_layout)
 
 
-@router.put("/versions/{version_id}/positions", tags=["сеть"], summary="Сохранить расположение элементов на схеме")
+@router.put("/versions/{version_id}/positions", tags=["сеть"], summary="Сохранить расположение вершин на схеме")
 def positions(c: C, version_id: int, data: list[PositionIn]) -> dict[str, int]:
     c.save_positions(version_id, data)
     return {"saved": len(data)}
+
+
+@router.post("/versions/{version_id}/network", response_model=VersionOut, tags=["сеть"],
+             summary="Сохранить исправленные данные сети новой версией")
+def save_network(c: C, version_id: int, data: NetworkIn) -> VersionOut:
+    return c.save_network(version_id, data)
 
 
 @router.get("/projects/{project_id}/measures", response_model=list[MeasureOut], tags=["мероприятия"])

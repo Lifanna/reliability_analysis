@@ -10,7 +10,7 @@ from sqlalchemy import Engine
 from app.application.calculations import Calculations
 from app.application.context import ModelCache, UowFactory
 from app.application.jobs import JobRunner
-from app.application.networks import GetNetwork, ImportNetwork, ListProjects, SavePositions
+from app.application.networks import GetNetwork, ImportNetwork, ListProjects, SaveNetworkVersion, SavePositions
 from app.application.parameters import ParamSets
 from app.application.project_data import ProjectData
 from app.application.simulation import SimulateFailure
@@ -27,6 +27,7 @@ class Container:
     list_projects: ListProjects
     get_network: GetNetwork
     save_positions: SavePositions
+    save_network: SaveNetworkVersion
     param_sets: ParamSets
     project_data: ProjectData
     simulate: SimulateFailure
@@ -38,8 +39,8 @@ def build_container(engine: Engine, workers: int = 2, sync_jobs: bool = False) -
     cache = ModelCache()
     runner = JobRunner(uow, workers=workers, sync=sync_jobs)
     return Container(engine, uow, runner, cache, ImportNetwork(uow), ListProjects(uow), GetNetwork(uow),
-                     SavePositions(uow), ParamSets(uow), ProjectData(uow), SimulateFailure(uow, cache),
-                     Calculations(uow, cache, runner))
+                     SavePositions(uow), SaveNetworkVersion(uow), ParamSets(uow), ProjectData(uow),
+                     SimulateFailure(uow, cache), Calculations(uow, cache, runner))
 
 
 def get_container(request: Request) -> Container:

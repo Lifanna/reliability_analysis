@@ -41,6 +41,7 @@ from .models import (
     ResSystemRow,
     SwitchRow,
     TypeReliabilityRow,
+    VertexPositionRow,
 )
 
 
@@ -130,13 +131,7 @@ class SqlNetworkRepository:
                                       customer_type=lp.customer_type) for lp in network.load_points]
         v.type_reliability = [TypeReliabilityRow(kind=t.kind, lam_per_year=t.lam_per_year, t_repair_h=t.t_repair_h)
                               for t in network.type_reliability]
-        pos = {(p.kind, p.number): p for p in positions or []}
-        for er in v.elements:
-            if (p := pos.get(("element", er.number))) is not None:
-                er.x, er.y = p.x, p.y
-        for sr in v.switches:
-            if (p := pos.get(("switch", sr.number))) is not None:
-                sr.x, sr.y = p.x, p.y
+        v.positions = [VertexPositionRow(vertex=p.vertex, x=p.x, y=p.y) for p in positions or []]
         self.s.add(v)
         self.s.flush()
         return _version(v)
@@ -172,20 +167,17 @@ class SqlNetworkRepository:
         self._row(version_id).frozen = True
 
     def get_positions(self, version_id: int) -> list[Position]:
-        v = self._row(version_id)
-        out = [Position("element", r.number, r.x, r.y) for r in v.elements if r.x is not None and r.y is not None]
-        out += [Position("switch", r.number, r.x, r.y) for r in v.switches if r.x is not None and r.y is not None]
-        return out
+        return [Position(r.vertex, r.x, r.y) for r in self._row(version_id).positions]
 
     def save_positions(self, version_id: int, positions: list[Position]) -> None:
         """Положение на схеме не влияет на расчёт — меняется и в «замороженной» версии."""
         v = self._row(version_id)
-        els = {r.number: r for r in v.elements}
-        sws = {r.number: r for r in v.switches}
+        rows = {r.vertex: r for r in v.positions}
         for p in positions:
-            row: ElementRow | SwitchRow | None = (els if p.kind == "element" else sws).get(p.number)
-            if row is not None:
-                row.x, row.y = p.x, p.y
+            if p.vertex in rows:
+                rows[p.vertex].x, rows[p.vertex].y = p.x, p.y
+            else:
+                v.positions.append(VertexPositionRow(vertex=p.vertex, x=p.x, y=p.y))
 
 
 class SqlParamSetRepository:

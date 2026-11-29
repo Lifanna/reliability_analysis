@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from types import TracebackType
-from typing import Any, Literal, Protocol
+from typing import Any, Protocol
 
 from .entities import Network
 from .loads import LoadProfileSet
@@ -35,10 +35,9 @@ class VersionInfo:
 
 @dataclass(frozen=True)
 class Position:
-    """Положение элемента или аппарата на схеме."""
+    """Положение вершины схемы (номер вершины — как в CSV: шины, КТП, источник, точка отпайки)."""
 
-    kind: Literal["element", "switch"]
-    number: int
+    vertex: int
     x: float
     y: float
 

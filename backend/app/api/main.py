@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine
 
@@ -56,8 +56,19 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None, s
         return JSONResponse(status_code=403, content={"detail": str(exc)})
 
     app.include_router(router)
-    if st.frontend_dir.exists():
-        app.mount("/", StaticFiles(directory=st.frontend_dir, html=True), name="frontend")
+    index = st.frontend_dir / "index.html"
+    if index.exists():  # собранный интерфейс (frontend/dist); адреса разделов открываются напрямую
+        if (st.frontend_dir / "assets").exists():
+            app.mount("/assets", StaticFiles(directory=st.frontend_dir / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def spa(path: str) -> FileResponse:
+            if path.startswith("api/"):
+                raise NotFound(f"Нет такого запроса: /{path}")
+            f = (st.frontend_dir / path).resolve()
+            if path and f.is_file() and st.frontend_dir.resolve() in f.parents:
+                return FileResponse(f)
+            return FileResponse(index)
     else:  # интерфейс ещё не собран (этап 3) — открыть описание API
 
         @app.get("/", include_in_schema=False)

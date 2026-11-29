@@ -51,6 +51,7 @@ class NetworkVersionRow(Base):
     load_points: Mapped[list[LoadPointRow]] = relationship(cascade="all, delete-orphan",
                                                            order_by="LoadPointRow.element")
     type_reliability: Mapped[list[TypeReliabilityRow]] = relationship(cascade="all, delete-orphan")
+    positions: Mapped[list[VertexPositionRow]] = relationship(cascade="all, delete-orphan")
 
 
 class ElementRow(Base):
@@ -81,9 +82,18 @@ class ElementRow(Base):
     lam_per_year: Mapped[float | None] = mapped_column(Float)
     t_repair_h: Mapped[float | None] = mapped_column(Float)
     voltage_boost_pu: Mapped[float] = mapped_column(Float, default=0.0)
-    # положение на схеме
-    x: Mapped[float | None] = mapped_column(Float)
-    y: Mapped[float | None] = mapped_column(Float)
+
+
+class VertexPositionRow(Base):
+    """Положение вершины схемы (шины, узла КТП, источника, точки отпайки); ветви и аппараты рисуются от вершин."""
+
+    __tablename__ = "vertex_position"
+    __table_args__ = (UniqueConstraint("version_id", "vertex"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    version_id: Mapped[int] = mapped_column(ForeignKey("network_version.id", ondelete="CASCADE"), index=True)
+    vertex: Mapped[int] = mapped_column(Integer)
+    x: Mapped[float] = mapped_column(Float)
+    y: Mapped[float] = mapped_column(Float)
 
 
 class SwitchRow(Base):
@@ -103,8 +113,6 @@ class SwitchRow(Base):
     t_repair_h: Mapped[float | None] = mapped_column(Float)
     q_stuck: Mapped[float] = mapped_column(Float, default=0.0)
     t_switch_h: Mapped[float | None] = mapped_column(Float)
-    x: Mapped[float | None] = mapped_column(Float)
-    y: Mapped[float | None] = mapped_column(Float)
 
 
 class LoadPointRow(Base):

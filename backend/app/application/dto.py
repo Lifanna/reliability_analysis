@@ -25,58 +25,88 @@ class VersionOut(BaseModel):
     created_at: datetime
 
 
-class ElementOut(BaseModel):
+class ElementData(BaseModel):
+    """Элемент сети: данные для редактирования (индивидуальные λ и r — если не по типу)."""
+
     id: int
     name: str
-    kind: str
-    from_vertex: int | None
-    to_vertex: int | None
-    normally_closed: bool
-    length_km: float | None
-    vn_kv: float | None
-    bus: int | None
+    kind: Literal["ext_grid", "bus", "trafo", "line", "load_node"]
+    from_vertex: int | None = None
+    to_vertex: int | None = None
+    normally_closed: bool = True
+    length_km: float | None = Field(None, ge=0)
+    vn_kv: float | None = Field(None, gt=0)
+    bus: int | None = None
     wire: str | None = None
-    r0_ohm_km: float | None = None
-    x0_ohm_km: float | None = None
-    i_max_a: float | None = None
+    r0_ohm_km: float | None = Field(None, ge=0)
+    x0_ohm_km: float | None = Field(None, ge=0)
+    i_max_a: float | None = Field(None, gt=0)
     trafo_type: str | None = None
-    sn_mva: float | None = None
+    sn_mva: float | None = Field(None, gt=0)
+    uk_percent: float | None = Field(None, ge=0)
+    pk_kw: float | None = Field(None, ge=0)
+    own_lam_per_year: float | None = Field(None, ge=0, description="индивидуальная λ, 1/год (иначе — по типу)")
+    own_t_repair_h: float | None = Field(None, gt=0, description="индивидуальное время восстановления, ч")
+    voltage_boost_pu: float = 0.0
+
+
+class ElementOut(ElementData):
     lam_per_year: float | None = None  # действующая λ (индивидуальная или по типу)
     t_repair_h: float | None = None
-    x: float | None = None
-    y: float | None = None
 
 
-class SwitchOut(BaseModel):
+class SwitchData(BaseModel):
     id: int
     name: str
-    kind: str
+    kind: Literal["breaker", "fuse", "recloser", "disconnector", "tie"]
     vertex: int
-    place: str
+    place: Literal["branch_end", "bus_coupler", "load_tap"]
     element: int
-    normally_closed: bool
-    abr: bool
-    lam_per_year: float | None = None
+    normally_closed: bool = True
+    abr: bool = False
+    own_lam_per_year: float | None = Field(None, ge=0)
+    own_t_repair_h: float | None = Field(None, gt=0)
+    q_stuck: float = Field(0.0, ge=0, le=1)
+    t_switch_h: float | None = Field(None, gt=0)
+
+
+class SwitchOut(SwitchData):
+    lam_per_year: float | None = None  # λ как отказывающего элемента (выключатели, глава 3)
     t_repair_h: float | None = None
-    t_switch_h: float | None = None
-    x: float | None = None
-    y: float | None = None
 
 
-class LoadPointOut(BaseModel):
+class LoadPointData(BaseModel):
     element: int
-    feeder: str
-    group: str
-    customers: int
-    p_avg_mw: float
-    p_peak_mw: float
-    customer_type: str
+    feeder: str = ""
+    group: Literal["быт", "кб", "сх"]
+    customers: int = Field(ge=0)
+    p_avg_mw: float = Field(ge=0)
+    p_peak_mw: float = Field(ge=0)
+    customer_type: str = ""
 
 
-class TypeReliabilityOut(BaseModel):
+LoadPointOut = LoadPointData
+
+
+class TypeReliabilityData(BaseModel):
     kind: str
-    lam_per_year: float
-    t_repair_h: float
+    lam_per_year: float = Field(ge=0)
+    t_repair_h: float = Field(gt=0)
+
+
+TypeReliabilityOut = TypeReliabilityData
+
+
+class VertexOut(BaseModel):
+    """Вершина схемы и её положение (сохранённое или автоматическое)."""
+
+    id: int
+    kind: str  # ext_grid / bus / load_node / junction (точка отпайки без своего элемента)
+    name: str
+    vn_kv: float | None
+    x: float
+    y: float
+    bar: bool = False  # шины подстанции — рисуются полосой
 
 
 class NetworkOut(BaseModel):
@@ -87,11 +117,24 @@ class NetworkOut(BaseModel):
     switches: list[SwitchOut]
     load_points: list[LoadPointOut]
     type_reliability: list[TypeReliabilityOut]
+    vertices: list[VertexOut]
+    layout_saved: bool
+
+
+class NetworkIn(BaseModel):
+    """Исправленные данные сети — сохраняются новой версией."""
+
+    label: str = "изменено в интерфейсе"
+    name: str
+    source_vertex: int
+    elements: list[ElementData]
+    switches: list[SwitchData]
+    load_points: list[LoadPointData]
+    type_reliability: list[TypeReliabilityData]
 
 
 class PositionIn(BaseModel):
-    kind: Literal["element", "switch"]
-    number: int
+    vertex: int
     x: float
     y: float
 
