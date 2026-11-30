@@ -37,6 +37,10 @@ class ObservationSet:
                     ) -> ObservationSet:
         """«Всего N отказов за T лет, из них по группам …»: остальные группы — одним наблюдением."""
         known = {g: c for g, c in by_group.items() if g in all_groups}
+        if years <= 0 or total < 0 or any(c < 0 for c in known.values()):
+            raise ValueError("Число лет наблюдения должно быть больше нуля, числа отказов — не меньше нуля")
+        if sum(known.values()) > total:
+            raise ValueError(f"Отказов по группам ({sum(known.values())}) больше, чем всего ({total})")
         rest = frozenset(g for g in all_groups if g not in known)
         items = [Observation(frozenset({g}), c) for g, c in known.items()]
         if rest:
@@ -94,3 +98,8 @@ def posterior(lam_lit: Mapping[str, float], obs: ObservationSet, a_prior: float 
                              float(np.quantile(post[g], 0.95))) for g in groups}
     return BayesResult(res, post, float(1 / np.sum(w**2)),
                        (float(np.mean(tot)), float(np.quantile(tot, 0.05)), float(np.quantile(tot, 0.95))))
+
+
+def prior_pdf(lam_lit: float, a_prior: float, x: FloatArray) -> FloatArray:
+    """(3.7): априорная плотность интенсивности группы λ = θ·Λлит при θ ~ Gamma(a, a)."""
+    return np.asarray(stats.gamma(a_prior, scale=lam_lit / a_prior).pdf(x), dtype=float)

@@ -100,6 +100,43 @@ def sensitivity_sheets(r: Mapping[str, Any]) -> list[Sheet]:
                   [[x["name"], x["r_low"], x["r_high"], r["base_r"]] for x in r["rows"]])]
 
 
+def bayes_sheets(r: Mapping[str, Any]) -> list[Sheet]:
+    o = r["observation"]
+    rows = [[g["label"], g["lam_lit"], g["theta_mean"], g["theta_q05"], g["theta_q95"], g["lam_post"]]
+            for g in r["groups"]]
+    rows.append(["Всего", None, None, None, None, r["lam_total"]["mean"]])
+    k = [[lab, r[key]["mean"], r[key]["q90"], r[key]["r"]] for key, lab in (
+        ("k4_literature", "Литературные параметры"), ("k4_plugin", "Апостериорные средние θ"),
+        ("k4_predictive", "Прогнозное (байес)"))]
+    rd = r["r_draws"]
+    k.append(["R по выборкам θ: 5 % / медиана / 95 %", None, None,
+              f"{rd['q05']:.3f} / {rd['median']:.3f} / {rd['q95']:.3f}"])
+    note = (f"Наблюдения: {o['total']} отказов за {o['years']} лет; по группам: {o['by_group'] or '—'}; "
+            f"θ ~ Gamma(a, a), a = {r['a_prior']}")
+    return [Sheet("Байес — группы", ["Группа", "Λлит, 1/год", "θ (среднее)", "θ 5 %", "θ 95 %", "Λ уточн., 1/год"],
+                  rows, note),
+            Sheet("Байес — К4", ["Вариант", "Среднее SAIDI, ч", "SAIDI₉₀, ч", "R"], k)]
+
+
+def measures_sheets(r: Mapping[str, Any]) -> list[Sheet]:
+    head = ["Мероприятие", "c", "ΔSAIDI, ч", "ΔR", "R после", "SAIDI₉₀ после, ч", "E_S = ΔSAIDI/c", "E_R = ΔR/c",
+            "κ = ΔR/ΔSAIDI"]
+
+    def row(x: Mapping[str, Any], name: str) -> list[Any]:
+        return [name, x["cost"], x["d_saidi"], x["d_r"], x["r"], x["q90"], x["e_s"], x["e_r"], x["kappa"]]
+
+    rows = [row(x, f"{x['codes'][0]} {x['names'][0]}") for x in r["measures"]]
+    prog = [row(x, " + ".join(x["codes"])) for x in r.get("programs", [])]
+    if r.get("best"):
+        prog.append(row(r["best"], f"Лучшая при бюджете {r['best']['budget']:g}: " + " + ".join(r["best"]["codes"])))
+    b = r["base"]
+    note = f"Исходный вариант: среднее SAIDI {b['mean']:.3f} ч, SAIDI₉₀ {b['q90']:.2f} ч, R {b['r']:.4f}"
+    out = [Sheet("Мероприятия", head, rows, note)]
+    if prog:
+        out.append(Sheet("Программы мероприятий", head, prog, note))
+    return out
+
+
 class ExportReport:
     def __init__(self, uow: UowFactory, figures: FigureRenderer, writer: WorkbookWriter) -> None:
         self.uow, self.figures, self.writer = uow, figures, writer
@@ -124,7 +161,8 @@ class ExportReport:
             if item is None:
                 raise NotFound("Нет карты допустимости для этой пары «отказ — узел»")
             return self.figures.render(name, item)
-        need = {"node_u": "indices", "exceedance": "k4", "delta_r": "k4", "forecast": "k4", "tornado": "sensitivity"}
+        need = {"node_u": "indices", "exceedance": "k4", "delta_r": "k4", "forecast": "k4", "tornado": "sensitivity",
+                "bayes_dists": "bayes", "bayes_exceedance": "bayes", "measures": "measures"}
         if need.get(name) != kind:
             raise ValueError(f"Рисунок «{name}» строится по расчёту другого вида")
         return self.figures.render(name, result)
@@ -153,6 +191,14 @@ class ExportReport:
             elif kind == "sensitivity":
                 sheets += sensitivity_sheets(result)
                 images.append(("Чувствительность риска R", self.figures.render("tornado", result)))
+            elif kind == "bayes":
+                sheets += bayes_sheets(result)
+                images.append(("Априорные и апостериорные распределения", self.figures.render("bayes_dists", result)))
+                images.append(("Функция превышения SAIDI: литература и байесовский прогноз",
+                               self.figures.render("bayes_exceedance", result)))
+            elif kind == "measures":
+                sheets += measures_sheets(result)
+                images.append(("Эффект мероприятий", self.figures.render("measures", result)))
         if table is not None:
             sheets = [s for s in sheets if s.title == table]
             images = []

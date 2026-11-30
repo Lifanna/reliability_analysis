@@ -1,27 +1,24 @@
 // CalculationContext: запуск расчётов (показатели, К4, чувствительность), ход расчёта, результаты.
+// Множители θ — из общего выбора (ProjectContext): их задают здесь или переносят из раздела «Уточнение».
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, type ReactNode } from "react";
-import { api } from "../../api/client";
+import { runError, runToCompletion } from "../../api/runs";
 import type { Run } from "../../api/types";
 import { useProject } from "../../app/ProjectContext";
 import type { CalcKind } from "./types";
 
 interface State {
-  theta: Record<string, number>;
   runs: Partial<Record<CalcKind, Run>>;
   busy: Partial<Record<CalcKind, boolean>>;
   error: string | null;
 }
 
 type Action =
-  | { type: "theta"; theta: Record<string, number> }
   | { type: "run"; kind: CalcKind; run: Run | undefined; busy: boolean }
   | { type: "error"; error: string | null }
   | { type: "reset" };
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
-    case "theta":
-      return { ...s, theta: a.theta };
     case "run": {
       const runs = Object.fromEntries(
         Object.entries({ ...s.runs, [a.kind]: a.run }).filter(([, v]) => v !== undefined),
@@ -31,7 +28,7 @@ function reducer(s: State, a: Action): State {
     case "error":
       return { ...s, error: a.error };
     case "reset":
-      return { ...s, runs: {}, busy: {}, error: null };
+      return { runs: {}, busy: {}, error: null };
   }
 }
 
@@ -42,22 +39,22 @@ const OPTIONS: Record<CalcKind, Record<string, unknown>> = {
 };
 
 interface Ctx extends State {
+  theta: Record<string, number>;
   setTheta: (t: Record<string, number>) => void;
   calculate: () => Promise<void>;
   start: (kind: CalcKind) => Promise<void>;
 }
 
 const CalcCtx = createContext<Ctx | null>(null);
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function CalculationProvider({ children }: { children: ReactNode }) {
   const p = useProject();
-  const [s, dispatch] = useReducer(reducer, { theta: {}, runs: {}, busy: {}, error: null });
+  const [s, dispatch] = useReducer(reducer, { runs: {}, busy: {}, error: null });
   const gen = useRef(0);
-  const thetaRef = useRef(s.theta);
+  const thetaRef = useRef(p.theta);
   useEffect(() => {
-    thetaRef.current = s.theta;
-  }, [s.theta]);
+    thetaRef.current = p.theta;
+  }, [p.theta]);
 
   const start = useCallback(
     async (kind: CalcKind) => {
@@ -65,25 +62,21 @@ export function CalculationProvider({ children }: { children: ReactNode }) {
       const my = gen.current;
       dispatch({ type: "error", error: null });
       try {
-        let run = await api.startRun({
-          kind,
-          version_id: p.versionId,
-          param_set_id: p.paramSetId ?? undefined,
-          theta: thetaRef.current,
-          options: OPTIONS[kind],
-        });
-        dispatch({ type: "run", kind, run, busy: run.status !== "done" && run.status !== "error" });
-        while (run.status !== "done" && run.status !== "error") {
-          await sleep(600);
-          if (my !== gen.current) return; // другая версия сети или параметры — результат не нужен
-          run = await api.run(run.id, false);
-          dispatch({ type: "run", kind, run, busy: true });
-        }
-        if (run.status === "done" && !run.result) run = await api.run(run.id);
-        if (my !== gen.current) return;
-        dispatch({ type: "run", kind, run, busy: false });
-        if (run.status === "error")
-          dispatch({ type: "error", error: run.error?.split("\n")[0] ?? "Ошибка расчёта" });
+        const run = await runToCompletion(
+          {
+            kind,
+            version_id: p.versionId,
+            param_set_id: p.paramSetId ?? undefined,
+            theta: thetaRef.current,
+            options: OPTIONS[kind],
+          },
+          (r) => {
+            if (my === gen.current)
+              dispatch({ type: "run", kind, run: r, busy: r.status !== "done" && r.status !== "error" });
+          },
+          () => my !== gen.current, // другая версия сети или параметры — результат не нужен
+        );
+        if (run?.status === "error" && my === gen.current) dispatch({ type: "error", error: runError(run) });
       } catch (e) {
         if (my === gen.current) {
           dispatch({ type: "run", kind, run: undefined, busy: false });
@@ -105,12 +98,7 @@ export function CalculationProvider({ children }: { children: ReactNode }) {
     void calculate();
   }, [calculate]);
 
-  const value: Ctx = {
-    ...s,
-    setTheta: (t) => dispatch({ type: "theta", theta: t }),
-    calculate,
-    start,
-  };
+  const value: Ctx = { ...s, theta: p.theta, setTheta: p.setTheta, calculate, start };
   return <CalcCtx.Provider value={value}>{children}</CalcCtx.Provider>;
 }
 

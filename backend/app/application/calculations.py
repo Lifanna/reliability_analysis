@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from app.domain.bayes import ObservationSet, group_lambdas, posterior
+from app.domain.bayes import ObservationSet, group_lambdas, posterior, prior_pdf
 from app.domain.indices import IndicesCalculator
 from app.domain.k4_risk import K4Engine, K4Stats, stats_from_pmf
 from app.domain.measures import Measure, MeasureEffect, MeasureEvaluator
@@ -178,14 +178,18 @@ class Calculations:
         oset = ObservationSet.from_counts(float(o["years"]), int(o["total"]),
                                           {k: int(v) for k, v in o["by_group"].items()}, list(lam))
         pr(0.15, "Апостериорное распределение (выборка по значимости)")
-        b = posterior(lam, oset, a_prior=float(opts.get("a_prior", 2.0)))
+        a_prior = float(opts.get("a_prior", 2.0))
+        b = posterior(lam, oset, a_prior=a_prior)
         groups = []
         for g, gp in b.groups.items():
             s = b.samples[g] * gp.lam_lit
             hist, edges = np.histogram(s, bins=40, range=(0, 3 * gp.lam_lit), density=True)
+            mid = (edges[:-1] + edges[1:]) / 2
             groups.append({"group": g, "label": group_label(g), "lam_lit": gp.lam_lit, "theta_mean": gp.mean,
                            "theta_q05": gp.q05, "theta_q95": gp.q95, "lam_post": gp.lam_post,
-                           "posterior_hist": {"x": ((edges[:-1] + edges[1:]) / 2).tolist(), "density": hist.tolist()}})
+                           "posterior_hist": {"x": mid.tolist(), "density": hist.tolist(),
+                                              "width": float(edges[1] - edges[0])},
+                           "prior_pdf": prior_pdf(gp.lam_lit, a_prior, mid).tolist()})
         pr(0.3, "К4 при литературных и уточнённых параметрах")
         eng = K4Engine(model, weather_for(p), samples=int(opts.get("samples", 3000)))
         grp = {fm.key: fm.group for fm in model.modes}
@@ -208,7 +212,7 @@ class Calculations:
             rs.append(st(pm).r)
         pred /= n_draw
         return {
-            "observation": o, "groups": groups, "ess": b.ess,
+            "observation": o, "a_prior": a_prior, "groups": groups, "ess": b.ess, "norm_h": p.saidi_norm_h,
             "lam_total": {"mean": b.lam_total[0], "q05": b.lam_total[1], "q95": b.lam_total[2]},
             "theta": {g: gp.mean for g, gp in b.groups.items()},
             "k4_literature": stats_dict(st(lit)), "k4_plugin": stats_dict(st(plug)),

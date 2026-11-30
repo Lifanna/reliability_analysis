@@ -1,4 +1,4 @@
-// Выбор проекта, версии сети и набора параметров — общий для всех разделов (оболочка приложения).
+// Выбор проекта, версии сети, набора параметров и множителей θ — общий для всех разделов (оболочка приложения).
 import { createContext, useCallback, useContext, useEffect, useReducer, type ReactNode } from "react";
 import { api } from "../api/client";
 import type { ParamSet, Project } from "../api/types";
@@ -9,6 +9,8 @@ interface State {
   projectId: number | null;
   versionId: number | null;
   paramSetId: number | null;
+  /** Множители θ по группам (байесовское уточнение, глава 3); пусто — литературные значения. */
+  theta: Record<string, number>;
   loading: boolean;
   error: string | null;
 }
@@ -18,7 +20,8 @@ type Action =
   | { type: "error"; error: string }
   | { type: "selectProject"; projectId: number }
   | { type: "selectVersion"; versionId: number }
-  | { type: "selectParamSet"; paramSetId: number };
+  | { type: "selectParamSet"; paramSetId: number }
+  | { type: "theta"; theta: Record<string, number> };
 
 const STORE = "rel.selection";
 
@@ -68,6 +71,8 @@ function reducer(s: State, a: Action): State {
       return { ...s, versionId: a.versionId };
     case "selectParamSet":
       return { ...s, paramSetId: a.paramSetId };
+    case "theta":
+      return { ...s, theta: a.theta };
   }
 }
 
@@ -78,6 +83,7 @@ interface Ctx extends State {
   selectProject: (id: number) => void;
   selectVersion: (id: number) => void;
   selectParamSet: (id: number) => void;
+  setTheta: (t: Record<string, number>) => void;
 }
 
 const ProjectCtx = createContext<Ctx | null>(null);
@@ -90,6 +96,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     projectId: init.projectId ?? null,
     versionId: init.versionId ?? null,
     paramSetId: init.paramSetId ?? null,
+    theta: init.theta ?? {},
     loading: true,
     error: null,
   });
@@ -117,9 +124,14 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem(
       STORE,
-      JSON.stringify({ projectId: s.projectId, versionId: s.versionId, paramSetId: s.paramSetId }),
+      JSON.stringify({
+        projectId: s.projectId,
+        versionId: s.versionId,
+        paramSetId: s.paramSetId,
+        theta: s.theta,
+      }),
     );
-  }, [s.projectId, s.versionId, s.paramSetId]);
+  }, [s.projectId, s.versionId, s.paramSetId, s.theta]);
 
   const value: Ctx = {
     ...s,
@@ -129,6 +141,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
     selectProject: (id) => dispatch({ type: "selectProject", projectId: id }),
     selectVersion: (id) => dispatch({ type: "selectVersion", versionId: id }),
     selectParamSet: (id) => dispatch({ type: "selectParamSet", paramSetId: id }),
+    setTheta: (theta) => dispatch({ type: "theta", theta }),
   };
   return <ProjectCtx.Provider value={value}>{children}</ProjectCtx.Provider>;
 }

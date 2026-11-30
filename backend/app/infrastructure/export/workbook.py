@@ -18,6 +18,7 @@ from . import figures
 _RENDER: dict[str, Callable[[Mapping[str, Any]], bytes]] = {
     "node_u": figures.node_u, "transfer_map": figures.transfer_map, "exceedance": figures.exceedance,
     "delta_r": figures.delta_r, "forecast": figures.forecast, "tornado": figures.tornado,
+    "bayes_dists": figures.bayes_dists, "bayes_exceedance": figures.bayes_exceedance, "measures": figures.measures,
 }
 
 

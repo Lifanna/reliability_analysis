@@ -172,3 +172,105 @@ FIGURES = {
     "forecast": "Прогноз по годам",
     "tornado": "Чувствительность риска R",
 }
+
+
+def bayes_dists(b: Mapping[str, Any]) -> bytes:
+    """Априорные и апостериорные распределения интенсивности отказов групп (как рис. 3.3)."""
+    _style()
+    groups = list(b["groups"])
+    n = len(groups)
+    cols = 2 if n > 1 else 1
+    rows = (n + cols - 1) // cols
+    fig, axs = plt.subplots(rows, cols, figsize=(5.2 * cols, 3.4 * rows), squeeze=False)
+    for k, g in enumerate(groups):
+        ax = axs[k // cols][k % cols]
+        h = g["posterior_hist"]
+        ax.bar(h["x"], h["density"], width=h.get("width", 0), color=BLUE, alpha=0.55, label="апостериорное",
+               zorder=2)
+        ax.plot(h["x"], g["prior_pdf"], "--", color=GRAY, lw=1.6, label="априорное (литература)", zorder=3)
+        ax.axvline(g["lam_lit"], color=GRAY, ls=":", lw=1)
+        ax.axvline(g["lam_post"], color=ORANGE, lw=1.5, label=f"уточнённая λ = {_fmt(g['lam_post'], 3)}")
+        ax.set_title(f"{g['label']}: θ = {_fmt(g['theta_mean'], 3)}", fontsize=10)
+        ax.set_xlabel("Интенсивность отказов группы, 1/год")
+        ax.xaxis.set_major_formatter(COMMA)
+        ax.yaxis.set_major_formatter(COMMA)
+        ax.grid(alpha=0.3, zorder=0)
+        ax.legend(fontsize=7.5, frameon=False)
+    for k in range(n, rows * cols):
+        axs[k // cols][k % cols].axis("off")
+    axs[0][0].set_ylabel("Плотность вероятности")
+    fig.tight_layout()
+    return _png(fig)
+
+
+def bayes_exceedance(b: Mapping[str, Any]) -> bytes:
+    """Функция превышения SAIDI: литературные и уточнённые параметры (как рис. 3.4)."""
+    _style()
+    fig, ax = plt.subplots(figsize=(8.5, 4.5))
+    c = b["exceedance_literature"]
+    ax.plot(c["x"], c["p"], "--", color=ORANGE, lw=1.6, label="литературные параметры")
+    c = b["exceedance_predictive"]
+    ax.plot(c["x"], c["p"], color=BLUE, lw=2, label="байесовский прогноз")
+    norm = b["norm_h"]
+    rp, rd = b["k4_predictive"]["r"], b["r_draws"]
+    ax.axvline(norm, color=GRAY, ls=":", lw=1.5)
+    ax.text(norm + 0.12, 0.6, f"норматив {_fmt(norm, 1)} ч\nR = {_fmt(rp, 3)}\n"
+            f"90 % интервал {_fmt(rd['q05'], 3)}…{_fmt(rd['q95'], 3)}", fontsize=9, color=TEXT)
+    ax.set_xlim(0, 12)
+    ax.set_ylim(0, 1)
+    ax.set_xlabel("SAIDI за год, ч")
+    ax.set_ylabel("P(SAIDI > s)")
+    ax.xaxis.set_major_formatter(COMMA)
+    ax.yaxis.set_major_formatter(COMMA)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=9, frameon=True, framealpha=0.95, edgecolor="none", loc="upper right")
+    return _png(fig)
+
+
+def _annotate_points(ax: Any, pts: list[tuple[float, float, str]]) -> None:
+    """Подписи точек без наложений: первое из восьми положений вокруг точки, не задевающее другие подписи и точки."""
+    ax.autoscale_view()
+    k = ax.figure.dpi / 72  # пунктов → пикселей
+    disp = [tuple(ax.transData.transform((x, y))) for x, y, _ in pts]
+    placed: list[tuple[float, float, float, float]] = []
+
+    def hit(b: tuple[float, float, float, float]) -> bool:
+        return (any(b[0] < q[2] and q[0] < b[2] and b[1] < q[3] and q[1] < b[3] for q in placed)
+                or any(b[0] - 5 * k < px < b[2] + 5 * k and b[1] - 5 * k < py < b[3] + 5 * k for px, py in disp))
+
+    for (px, py), (x, y, text) in zip(disp, pts, strict=True):
+        w, h = len(text) * 6.5, 10.0
+        cands = [(6, 4), (6, -13), (-6 - w, 4), (-6 - w, -13), (-w / 2, 9), (-w / 2, -19), (9, -4), (-9 - w, -4)]
+
+        def box(dx: float, dy: float, px: float = px, py: float = py, w: float = w, h: float = h
+                ) -> tuple[float, float, float, float]:
+            return px + dx * k, py + dy * k, px + (dx + w) * k, py + (dy + h) * k
+
+        dx, dy = next((c for c in cands if not hit(box(*c))), cands[0])
+        placed.append(box(dx, dy))
+        ax.annotate(text, (x, y), textcoords="offset points", xytext=(dx, dy), fontsize=10, color=TEXT)
+
+
+def measures(m: Mapping[str, Any]) -> bytes:
+    """Эффект мероприятий: снижение среднего SAIDI и снижение риска R (как рис. 3.7)."""
+    _style()
+    items = list(m["measures"])
+    fig, ax = plt.subplots(figsize=(7.5, 4.8))
+    xs = [x["d_saidi"] for x in items]
+    ys = [x["d_r"] for x in items]
+    k = sum(ys) / sum(xs) if sum(xs) > 0 else 0.0
+    xx = [0.0, max([*xs, 0.0]) * 1.1]
+    ax.plot(xx, [k * v for v in xx], ":", color=GRAY, label="среднее отношение ΔR / ΔSAIDI")
+    for x in items:
+        above = x["d_saidi"] > 0 and x["d_r"] / x["d_saidi"] > k
+        ax.plot(x["d_saidi"], x["d_r"], "o", ms=8, color=ORANGE if above else BLUE, zorder=3)
+    _annotate_points(ax, [(x["d_saidi"], x["d_r"], x["codes"][0]) for x in items])
+    ax.set_xlabel("Снижение среднего SAIDI, ч")
+    ax.set_ylabel("Снижение риска R")
+    ax.xaxis.set_major_formatter(COMMA)
+    ax.yaxis.set_major_formatter(COMMA)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=9, frameon=False, loc="upper left")
+    ax.text(0.98, 0.03, "оранжевый — риск снижается сильнее среднего", transform=ax.transAxes, ha="right",
+            fontsize=8, color=GRAY)
+    return _png(fig)

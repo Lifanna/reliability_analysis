@@ -5,6 +5,7 @@ import type { Run } from "../../api/types";
 import { useProject } from "../../app/ProjectContext";
 import { GroupedBars, Heatmap, HBars, LineChart, type LineSeries, Tornado } from "../../shared/charts/charts";
 import { DataTable, PngLink } from "../../shared/DataTable";
+import { RunProgress } from "../../shared/RunProgress";
 import { fmt } from "../../shared/format";
 import { Button, ErrorBox, Muted, NumberField, Panel, Spinner } from "../../shared/ui";
 import { CalculationProvider, useCalculation } from "./CalculationContext";
@@ -26,33 +27,6 @@ const fig = (run: Run | undefined, name: string, q = "") =>
   run ? `/api/runs/${run.id}/figures/${name}.png${q}` : "";
 const xlsx = (run: Run | undefined, table: string) =>
   run ? `/api/report.xlsx?runs=${run.id}&table=${encodeURIComponent(table)}` : undefined;
-
-function Progress({ kind, run, busy }: { kind: CalcKind; run: Run | undefined; busy: boolean | undefined }) {
-  if (!run && !busy) return null;
-  const pct = Math.round((run?.status === "done" ? 1 : (run?.progress ?? 0)) * 100);
-  return (
-    <div className="text-xs">
-      <div className="flex justify-between gap-2">
-        <span className="font-semibold">{KIND_LABEL[kind]}</span>
-        <span className="text-gray-500">
-          {run?.status === "done"
-            ? run.cached
-              ? "готовый результат (без пересчёта)"
-              : `готово за ${fmt(run.duration_s ?? 0, 1)} с`
-            : run?.status === "error"
-              ? "ошибка"
-              : `${run?.message ?? "в очереди"}… ${pct} %`}
-        </span>
-      </div>
-      <div className="mt-0.5 h-1.5 overflow-hidden rounded bg-gray-200">
-        <div
-          className={run?.status === "error" ? "h-full bg-red-500" : "h-full bg-accent transition-all"}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  );
-}
 
 function Controls() {
   const c = useCalculation();
@@ -122,7 +96,7 @@ function Controls() {
       </div>
       <div className="mt-2 space-y-1.5">
         {(["indices", "k4", "sensitivity"] as CalcKind[]).map((k) => (
-          <Progress key={k} kind={k} run={c.runs[k]} busy={c.busy[k]} />
+          <RunProgress key={k} title={KIND_LABEL[k]} run={c.runs[k]} busy={c.busy[k]} />
         ))}
       </div>
       <ErrorBox error={c.error} />

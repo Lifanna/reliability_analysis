@@ -167,6 +167,16 @@ def test_bayes(client: TestClient, ids: dict[str, int]) -> None:
     assert run["status"] == "done", run["error"]
     assert run["result"]["theta"]["lines"] == pytest.approx(0.247, rel=0.02)
     assert run["result"]["k4_plugin"]["r"] == pytest.approx(0.051, abs=0.003)
+    g = {x["group"]: x for x in run["result"]["groups"]}
+    assert len(g["lines"]["prior_pdf"]) == len(g["lines"]["posterior_hist"]["x"]) == 40
+    for name in ("bayes_dists", "bayes_exceedance"):
+        r = client.get(f"/api/runs/{run['id']}/figures/{name}.png")
+        assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
+    import io as _io
+
+    from openpyxl import load_workbook
+    wb = load_workbook(_io.BytesIO(client.get(f"/api/report.xlsx?runs={run['id']}").content))
+    assert {"Байес — группы", "Байес — К4", "Рисунки"} <= set(wb.sheetnames)
 
 
 def test_import_files(client: TestClient) -> None:
@@ -198,6 +208,12 @@ def test_measures(client: TestClient, ids: dict[str, int]) -> None:
     m5 = next(m for m in run["result"]["measures"] if m["codes"] == ["M5"])
     assert m5["d_saidi"] == pytest.approx(0.2417, abs=0.003)
     assert run["result"]["rank_e_r"][0] == "M1"
+    assert client.get(f"/api/runs/{run['id']}/figures/measures.png").status_code == 200
+    import io as _io
+
+    from openpyxl import load_workbook
+    wb = load_workbook(_io.BytesIO(client.get(f"/api/report.xlsx?runs={run['id']}").content))
+    assert {"Мероприятия", "Программы мероприятий"} <= set(wb.sheetnames)
 
 
 def test_export(client: TestClient, ids: dict[str, int]) -> None:
